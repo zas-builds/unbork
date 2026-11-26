@@ -82,10 +82,10 @@ test('end to end: a leaky site comes back red, in plain English, with no key ech
     assert.equal(r.ok, true);
     assert.equal(r.verdict, 'red');
     // Advice-level items are tested separately; this test is about the keys.
-    const headlines = r.items.filter((i) => i.level !== 'info').map((i) => i.headline).sort();
+    const headlines = r.items.filter((i) => i.level !== 'info' && ['works', 'safe', 'legal'].includes(i.area)).map((i) => i.headline).sort();
     assert.deepEqual(headlines, [
+      'Anyone can run up your AI bill',
       'Anyone who opens your site can take over your database',
-      'Your AI key is in your site\u2019s code',
       'Your live Stripe key is in your site\u2019s code',
     ]);
     const db = r.items.find((i) => /take over your database/.test(i.headline));
@@ -106,7 +106,7 @@ test('end to end: a tidy site comes back green and says why the public keys are 
   try {
     const r = await runScan(`${srv.base}/ok`, { allowLocal: true });
     assert.equal(r.verdict, 'green');
-    assert.equal(r.items.filter((i) => i.level !== 'info').length, 0);
+    assert.equal(r.items.filter((i) => i.level !== 'info' && ['works', 'safe', 'legal'].includes(i.area)).length, 0);
     assert.ok(r.safe.some((s) => /no key that lets a stranger act as you/i.test(s)));
     assert.ok(r.safe.some((s) => /anon key/i.test(s)));
   } finally { await srv.stop(); }

@@ -16,8 +16,8 @@ const toml = readFileSync('netlify.toml', 'utf8');
 
 // The decided price, in one place. Changing it here should break every page
 // that disagrees, which is the point.
-const INR = '&#8377;799';
-const USD = '$9';
+const INR = '&#8377;1,499';
+const USD = '$19';
 
 test('every page states the same price', () => {
   for (const [name, html] of [['pricing', pricing], ['home', home], ['refunds', refunds]]) {
@@ -26,7 +26,7 @@ test('every page states the same price', () => {
   }
   // No stray older price anywhere.
   for (const html of [pricing, home, refunds]) {
-    assert.doesNotMatch(html, /\$(19|29|39|49)\b(?![^<]*<\/t[dh]>)/, 'an old price is still on the page');
+    assert.doesNotMatch(html, /\$9\b|&#8377;799|₹799/, 'an old price is still on the page');
   }
 });
 
@@ -47,15 +47,13 @@ test('the refund window is seven days and says so everywhere', () => {
   assert.match(terms, /href="\/refunds"/);
 });
 
-test('every competitor figure carries the page it came from', () => {
-  const rows = pricing.split('<tbody>')[1].split('</tbody>')[0].split('</tr>');
-  const priced = rows.filter((r) => /\$\d/.test(r));
-  assert.ok(priced.length >= 3, 'the comparison must cover more than one alternative');
-  for (const row of priced) {
-    if (/Unbork/.test(row)) continue;
-    assert.match(row, /href="https:\/\/[^"]+"/, `a priced comparison row with no source: ${row.slice(0, 60)}`);
+test('the public pricing talks about Unbork, not about competitors', () => {
+  for (const name of ['Vibe App Scanner', 'Termageddon', 'Termly']) {
+    assert.ok(!pricing.includes(name), `pricing still names ${name}`);
+    assert.ok(!home.includes(name), `home still names ${name}`);
   }
-  assert.match(pricing, /read on 20 November 2026/, 'the page must date its competitor figures');
+  assert.match(pricing, /href="\/refunds"/, 'the refund policy is linked from pricing');
+  assert.match(home, /href="\/refunds"/, 'and from the home page');
 });
 
 test('nothing is left unfinished except the operator details we are waiting on', () => {
@@ -76,11 +74,11 @@ test('both pages are served at their clean address', () => {
   }
 });
 
-test('the report sets expectations with our own measured numbers', () => {
+test('every report opens with a verdict, even when the AI is off', () => {
   const app = readFileSync('public/assets/app.js', 'utf8');
-  assert.match(app, /function normalResult/, 'the report must explain what a normal result looks like');
-  assert.match(app, /30 published Lovable apps/, 'that explanation must cite the study');
-  assert.match(app, /18 November 2026/, 'and date it');
-  // Three cases: clean, breakage-free but paperwork missing, and something broken.
-  assert.equal((app.match(/class: 'normal'/g) || []).length, 3);
+  // The AI verdict is optional; the page must never show an empty box.
+  assert.match(app, /function plainVerdict/);
+  assert.match(app, /r\.ai && r\.ai\.text \? r\.ai\.text : plainVerdict\(r\)/);
+  // And it is labelled as AI only when it was written by AI.
+  assert.match(app, /'Verdict, written by AI for this site'/);
 });

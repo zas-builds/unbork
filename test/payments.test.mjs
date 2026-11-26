@@ -182,14 +182,14 @@ test('the server picks the currency, and dollars need international switched on'
   assert.equal(currencyFor('GB', home), 'INR');
   assert.equal(currencyFor('GB', abroad), 'USD');
   assert.equal(currencyFor('', home), 'INR');
-  assert.equal(priceFor('INR').label, '₹799');
-  assert.equal(priceFor('USD').label, '$9');
+  assert.equal(priceFor('INR').label, '₹1,499');
+  assert.equal(priceFor('USD').label, '$19');
   assert.equal(priceFor('EUR'), null);
 });
 
 test('the price in the code is the price on the pricing page', () => {
-  assert.equal(PRICES.INR.amount, 79900);
-  assert.equal(PRICES.USD.amount, 900);
+  assert.equal(PRICES.INR.amount, 149900);
+  assert.equal(PRICES.USD.amount, 1900);
 });
 
 test('the same address written differently is the same report', () => {

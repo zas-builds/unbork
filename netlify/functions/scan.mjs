@@ -6,6 +6,8 @@ import { runScan } from '../../lib/scan.mjs';
 import { recordScanQuietly } from '../../lib/counter.mjs';
 import { isUnlocked } from '../../lib/unlocks.mjs';
 import { paymentsConfig, paymentsReady, currencyFor, priceFor } from '../../lib/payments.mjs';
+import { previewUnlocked } from '../../lib/preview.mjs';
+import { aiConfig, writeSummary } from '../../lib/ai.mjs';
 
 // Netlify enforces this before the function runs, on every plan:
 // docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/
@@ -25,17 +27,6 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { 'content-type': 'application/json; charset=utf-8', ...SECURITY },
 });
-
-// Only an owner preview can see the paid fixes before payments exist. The key
-// lives in a Netlify environment variable; with none set, nothing unlocks.
-function previewUnlocked(request) {
-  const key = process.env.UNBORK_PREVIEW_KEY;
-  const given = request.headers.get('x-unbork-preview') || '';
-  if (!key || key.length < 24 || given.length !== key.length) return false;
-  let diff = 0;
-  for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ given.charCodeAt(i);
-  return diff === 0;
-}
 
 // A whole report is a few kilobytes of plain English. ?view=summary returns
 // just the verdict and the names of what was found, which is what counting
@@ -83,8 +74,10 @@ export default async function handler(request, context) {
   const paid = onSale ? await isUnlocked(target, settings.pepper) : false;
 
   try {
-    const report = await runScan(target, { includeFixes: paid || previewUnlocked(request) });
+    const owner = previewUnlocked(request);
+    const report = await runScan(target, { includeFixes: paid || owner });
     if (report.ok && report.full) {
+      report.full.packReady = paid || owner;
       report.full.onSale = onSale;
       const country = context && context.geo && context.geo.country ? context.geo.country.code : '';
       const price = onSale ? priceFor(currencyFor(country, settings)) : null;
@@ -93,6 +86,13 @@ export default async function handler(request, context) {
     // One number per day, nothing about the site or the visitor. See
     // lib/counter.mjs. Summary scans are ours: nothing on the site asks for
     // that view, so counting them would only flatter us.
+    // The written verdict: a few seconds of Claude, only for a real visitor's
+    // report, and never a reason for the report itself to fail.
+    const ai = aiConfig();
+    if (report.ok && ai.on && view !== 'summary') {
+      const summary = await writeSummary(report, ai).catch(() => null);
+      if (summary) report.ai = summary;
+    }
     if (view !== 'summary') await recordScanQuietly(report.ok ? 'ok' : 'failed');
     if (view === 'summary' && report.ok) return json(summarise(report));
     return json(report, report.ok ? 200 : 400);

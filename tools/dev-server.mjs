@@ -9,6 +9,7 @@ import { runScan } from '../lib/scan.mjs';
 import checkout from '../netlify/functions/checkout.mjs';
 import unlock from '../netlify/functions/unlock.mjs';
 import webhook from '../netlify/functions/razorpay-webhook.mjs';
+import pack from '../netlify/functions/pack.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.png': 'image/png' };
@@ -22,7 +23,7 @@ const port = Number(process.argv[2] || 8787);
 // The payment endpoints are the real Netlify functions, so what happens here
 // is what happens in production. With no Razorpay settings in the environment
 // they answer "not on sale yet", which is the live site's behaviour today.
-const FUNCTIONS = { '/api/checkout': checkout, '/api/unlock': unlock, '/api/razorpay/webhook': webhook };
+const FUNCTIONS = { '/api/checkout': checkout, '/api/unlock': unlock, '/api/razorpay/webhook': webhook, '/api/pack': pack };
 
 async function runFunction(handler, req, res, origin) {
   let body = null;

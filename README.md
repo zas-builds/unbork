@@ -2,10 +2,14 @@
 
 Internal repository. Private.
 
-Unbork checks a live website from outside and reports, in plain English, what
-is broken, what is leaking and which legal basics are missing. The free check
-shows every problem; the paid full report (not live yet) adds fix steps and a
-paste-ready prompt per problem.
+Unbork checks a live website from outside and reports, in plain English, in
+five areas: Works, Safe (including keys that can run up a bill), Legal,
+Findable (Google, AI assistants, share previews) and Email (SPF, DMARC,
+Supabase's test sender). The free check shows every problem and an AI-written
+verdict; the paid full report (not live yet) adds fix steps, a paste-ready
+prompt per problem and an AI-written launch pack.
+
+AI (lib/ai.mjs) is off unless `UNBORK_AI=on` and `ANTHROPIC_API_KEY` are set.
 
 ## Layout
 

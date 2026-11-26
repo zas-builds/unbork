@@ -51,6 +51,12 @@
     off: 'The full report is not on sale yet, so nothing has been charged.',
   };
 
+  // The owner's preview key arrives in the address fragment (#preview=...),
+  // which browsers never send to any server, and is kept in this tab only.
+  const frag = /(?:^#|&)preview=([A-Za-z0-9_-]{24,128})/.exec(location.hash);
+  if (frag) { try { sessionStorage.setItem('unbork:preview', frag[1]); } catch { /* private mode */ } history.replaceState(null, '', location.pathname + location.search); }
+  const previewKey = () => { try { return sessionStorage.getItem('unbork:preview') || ''; } catch { return ''; } };
+
   const params = new URLSearchParams(location.search);
   const paid = params.get('paid');
   if (paid && PAID_NOTE[paid]) {
@@ -70,10 +76,12 @@
     e.preventDefault();
     const url = input.value.trim();
     err.hidden = true;
-    if (!url) { showError('Paste your live site address first, for example yourapp.lovable.app'); input.focus(); return; }
+    if (!url) { showError('Paste your live site address first, for example your-app.com'); input.focus(); return; }
     busy(true);
     try {
-      const res = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
+      const headers = { 'content-type': 'application/json' };
+      if (previewKey()) headers['x-unbork-preview'] = previewKey();
+      const res = await fetch('/api/scan', { method: 'POST', headers, body: JSON.stringify({ url }) });
       if (res.status === 429) { showError('That is a lot of checks in a short time. Wait a minute and try again.'); return; }
       let data = null;
       try { data = await res.json(); } catch { /* handled below */ }
@@ -86,6 +94,7 @@
   });
 
   function busy(on) {
+    progress(on);
     form.classList.toggle('busy', on);
     go.disabled = on; go.textContent = on ? 'Checking…' : 'Check my site';
     form.setAttribute('aria-busy', on ? 'true' : 'false');
@@ -93,80 +102,82 @@
   function showError(t) { err.textContent = t; err.hidden = false; }
 
   const LEVEL = { red: 'Fix now', amber: 'Fix soon', info: 'Worth knowing' };
-  const DOT = { red: 'now', amber: 'soon', info: 'note' };
+  const TAG = { red: 't-red', amber: 't-amber', info: 't-info', green: 't-green' };
+  const STATUS = { red: 'Fix now', amber: 'Fix soon', green: 'Clear' };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function headline(r) {
-    const site = r.items.filter((i) => i.group !== 'legal');
-    const red = site.filter((i) => i.level === 'red').length;
-    const amber = site.filter((i) => i.level === 'amber').length;
-    const legal = r.items.filter((i) => i.group === 'legal' && i.level !== 'info').length;
-    if (r.verdict === 'green' && !legal) return 'Nothing visible from outside needs fixing.';
-    const parts = [];
-    if (red) parts.push(plural(red, 'thing to fix now', 'things to fix now'));
-    if (amber) parts.push(plural(amber, 'to fix soon', 'to fix soon'));
-    if (legal) parts.push(plural(legal, 'legal gap', 'legal gaps'));
-    return parts.length ? parts.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' : 'Nothing urgent, a few things worth knowing.';
-  }
-
-  // What a normal result looks like, in our own measured numbers. Someone who
-  // cannot read code has no way to tell a clean report from a lazy one, and a
-  // green light with no context reads like a sales pitch that failed.
-  function normalResult(r) {
-    const broken = r.items.filter((i) => i.group !== 'legal' && i.level !== 'info');
-    const paperwork = r.items.filter((i) => i.group === 'legal' && i.level !== 'info');
-    const counts = () => h('a', { href: '/guides/add-a-privacy-policy-to-a-lovable-app', text: 'the counts are here' });
-    if (!broken.length && !paperwork.length) {
-      return h('p', { class: 'normal' },
-        'This is rarer than it sounds. Of 30 published Lovable apps we checked from outside on 18 November 2026, exactly one came back with nothing at all to fix (', counts(), ').');
-    }
-    if (!broken.length) {
-      return h('p', { class: 'normal' },
-        'Nothing about the site itself is broken, and that is the normal result rather than a let-down. Of 30 published Lovable apps we checked from outside on 18 November 2026, not one was broken, leaked a secret key or lost a page on refresh. What most of them were missing was the paperwork, which is what is left below (', counts(), ').');
-    }
-    return h('p', { class: 'normal' },
-      'For context on how unusual this is: of 30 published Lovable apps we checked from outside on 18 November 2026, none had a problem in the breakage checks. Yours has, so it is worth dealing with (', counts(), ').');
+  // While the check runs, say what it is doing. These are the real steps, in
+  // the order the server does them.
+  const loading = $('#loading');
+  let loadTimer = null;
+  function progress(on) {
+    clearInterval(loadTimer);
+    if (!loading) return;
+    if (!on) { loading.hidden = true; return; }
+    const steps = ['Opening your site…', 'Reading its code for keys…', 'Checking it survives a refresh…', 'Reading your Google and share previews…', 'Looking up your email settings…', 'Checking the legal basics…', 'Writing your report…'];
+    let i = 0;
+    loading.textContent = steps[0]; loading.hidden = false;
+    loadTimer = setInterval(() => { i = Math.min(i + 1, steps.length - 1); loading.textContent = steps[i]; }, 1400);
   }
 
   function ghost() {
     const widths = ['82%', '64%', '91%', '48%'];
     return h('div', { class: 'locked' },
       h('div', { class: 'ghost-text', 'aria-hidden': 'true' }, widths.map((w) => { const s = h('span'); s.style.setProperty('--w', w); return s; })),
-      h('div', { class: 'over' }, h('span', {}, lockIcon(), 'Fix steps and a paste-ready prompt, in the full report')));
+      h('div', { class: 'over' }, h('span', {}, lockIcon(), 'The fix and a paste-ready prompt, in the full report')));
   }
 
-  function copyButton(text) {
-    const btn = h('button', { class: 'btn ghost copy', type: 'button', text: 'Copy the prompt' });
+  function copyButton(text, label = 'Copy') {
+    const btn = h('button', { class: 'btn ghost copy', type: 'button', text: label });
     btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = 'Copied';
-      } catch {
-        btn.textContent = 'Press Ctrl and C to copy';
-      }
-      setTimeout(() => { btn.textContent = 'Copy the prompt'; }, 2600);
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+      catch { btn.textContent = 'Select and copy'; }
+      setTimeout(() => { btn.textContent = label; }, 2400);
     });
     return btn;
   }
 
-  // The paid half of a finding: what to do, in order, and the prompt to paste
-  // into the builder. Only ever drawn from a report the server unlocked, so
-  // there is never hidden text sitting behind a blur on this page.
+  // The paid half of a finding. Only ever drawn from a report the server
+  // unlocked, so there is never hidden text sitting behind a blur.
   function fix(f) {
     const block = h('div', { class: 'fix' }, h('h5', { text: 'What to do' }));
     if (Array.isArray(f.steps) && f.steps.length) block.append(h('ol', { class: 'fix-steps' }, f.steps.map((t) => h('li', { text: t }))));
     if (typeof f.prompt === 'string' && f.prompt.trim()) {
-      block.append(h('h5', { text: 'Paste this into Lovable, Bolt or Cursor' }),
+      block.append(h('h5', { text: 'Paste this into your builder' }),
         h('pre', { class: 'prompt' }, h('code', { text: f.prompt })),
-        copyButton(f.prompt));
+        copyButton(f.prompt, 'Copy the prompt'));
     }
     return block;
   }
 
+  // How the site looks in Google or in a shared link, drawn from its own tags.
+  function preview(p) {
+    if (!p || typeof p !== 'object') return null;
+    let host = '';
+    try { host = new URL(p.url).hostname; } catch { /* left blank */ }
+    const or = (t, empty) => t ? h('span', { text: t }) : h('span', { class: 'empty', text: empty });
+    if (p.type === 'search') {
+      return h('div', { class: 'serp', 'aria-label': 'How your site appears in Google' },
+        h('span', { class: 'serp-url', text: host }),
+        h('span', { class: 'serp-title' }, or(p.title, 'No title')),
+        h('span', { class: 'serp-desc' }, or(p.description, 'No description: Google picks some text from the page')));
+    }
+    if (p.type === 'share') {
+      const img = { ok: ['ok', 'Your picture'], builder: ['builder', 'Your builder’s default picture'], broken: ['', 'Picture does not load'], none: ['', 'No picture'] }[p.image] || ['', 'No picture'];
+      return h('div', { class: 'share', 'aria-label': 'How a shared link to your site looks' },
+        h('div', { class: `share-img ${img[0]}`, text: img[1] }),
+        h('div', { class: 'share-txt' }, h('span', { text: host }), h('b', {}, or(p.title, 'No title')), or(p.description, 'No description')));
+    }
+    return null;
+  }
+
   function finding(i) {
     const body = h('div', { class: 'body' },
-      h('div', { class: 'head' }, h('span', { class: `dot ${DOT[i.level] || 'note'}`, 'aria-hidden': 'true' }), h('h4', { text: i.headline })),
+      h('div', { class: 'head' }, h('span', { class: `s-tag ${TAG[i.level] || 't-info'}`, text: LEVEL[i.level] || 'Worth knowing' }), h('h4', { text: i.headline })),
       h('p', { class: 'plain', text: i.plain }));
+    const pv = preview(i.preview);
+    if (pv) body.append(pv);
     if (Array.isArray(i.list) && i.list.length) body.append(h('ul', { class: 'list' }, i.list.map((t) => h('li', { text: t }))));
     for (const s of i.sources || []) {
       let link = null;
@@ -188,33 +199,62 @@
     }
     const card = h('article', { class: 'finding' }, body);
     if (i.fix) card.append(fix(i.fix));
-    else if (i.fixReady) card.append(ghost());
+    else if (i.fixReady && i.level !== 'info') card.append(ghost());
     return card;
   }
 
-  function group(title, items) {
-    if (!items.length) return null;
-    return h('div', { class: 'group' }, h('h3', {}, title, h('span', { class: 'n', text: `(${items.length})` })), items.map(finding));
+  const ICON = (id) => h('span', { class: `ic ic-${id}`, 'aria-hidden': 'true' });
+
+  function areaTiles(areas) {
+    return h('ul', { class: 'areas', 'aria-label': 'Areas' }, areas.map((a) =>
+      h('li', { class: `a-${a.status}` }, ICON(a.id), h('b', { text: a.name }), h('em', { text: STATUS[a.status] }))));
+  }
+
+  function areaSection(a, items) {
+    const mine = items.filter((i) => i.area === a.id);
+    const serious = mine.filter((i) => i.level !== 'info');
+    const advice = mine.filter((i) => i.level === 'info');
+    return h('section', { class: 'r-area', id: `area-${a.id}` },
+      h('h3', {}, ICON(a.id), a.name, h('span', { class: `s-tag ${TAG[a.status]}`, text: serious.length ? plural(serious.length, 'to fix', 'to fix') : 'Clear' })),
+      h('p', { class: 'asks', text: a.asks }),
+      serious.length ? serious.map(finding) : h('p', { class: 'clear', text: advice.length ? 'Nothing to fix here. A few things worth knowing below.' : 'Nothing to fix here.' }),
+      advice.map(finding));
+  }
+
+  function verdictLine(r) {
+    const clear = r.areas.filter((a) => a.status === 'green').length;
+    const red = r.items.filter((i) => i.level === 'red').length;
+    const amber = r.items.filter((i) => i.level === 'amber').length;
+    const lead = `${clear} of ${r.areas.length} areas clear.`;
+    if (red) return `${lead} ${plural(red, 'thing', 'things')} to fix today.`;
+    if (amber) return `${lead} ${plural(amber, 'thing', 'things')} to fix soon.`;
+    return `${lead} Nothing to fix.`;
+  }
+
+  // When the AI verdict is off or failed, a plain one built from the report.
+  function plainVerdict(r) {
+    const first = r.items.find((i) => i.level === 'red') || r.items.find((i) => i.level === 'amber');
+    if (!first) return 'Nothing visible from outside needs fixing. The notes below are worth a look before you launch.';
+    return `Start here: ${first.headline.replace(/\.$/, '')}. Each problem below says why it matters and where we found it.`;
   }
 
   // Three states: already paid for, on sale, or not on sale yet. The page
   // never decides this for itself; it says what the server told it.
   function unlockBlock(r) {
     const full = r.full || {};
-    if (!full.fixes) return null;
     if (full.unlocked) {
       return h('div', { class: 'unlock paid' },
         h('div', {}, h('h3', { text: 'Your full report is unlocked.' }),
           h('p', { text: 'Every fix above is yours to keep. Re-check this address free for seven days from when you paid, to confirm each fix worked.' })));
     }
-    const head = h('div', {}, h('h3', { text: `${plural(full.fixes, 'fix', 'fixes')} ready for this site.` }),
-      h('p', { text: full.onSale
-        ? 'The full report gives you the steps for each problem and a prompt to paste into Lovable, Bolt or Cursor. Paid once, not a subscription, and refundable for seven days.'
-        : 'The full report gives you the steps for each problem and a prompt to paste into Lovable, Bolt or Cursor. It is not on sale yet.' }));
+    const n = full.fixes || 0;
+    const head = h('div', {}, h('h3', { text: n ? `${plural(n, 'fix', 'fixes')} and a launch pack, ready for this site.` : 'A launch pack, ready for this site.' }),
+      h('p', { text: 'The full report gives you every fix as steps and as a prompt to paste into your builder, then writes your launch pack: search and share copy, launch posts, where your users are, and a 14-day plan. Paid once, refundable for seven days.' }));
     if (!full.onSale) {
-      return h('div', { class: 'unlock' }, head, h('button', { class: 'btn', type: 'button', disabled: true, text: 'Launching soon' }));
+      return h('div', { class: 'unlock' }, head, h('div', {}, h('button', { class: 'btn', type: 'button', disabled: true, text: 'Launching soon' }), h('p', { class: 'fine' }, h('a', { href: '/pricing', text: 'What it costs' }))));
     }
-    const buy = h('button', { class: 'btn', type: 'button', text: full.price ? `Unlock for ${full.price}` : 'Unlock the full report' });
+    const label = full.price ? `Unlock for ${full.price}` : 'Unlock the full report';
+    const buy = h('button', { class: 'btn light', type: 'button', text: label });
     const sayError = (t) => { const e = h('p', { class: 'buy-error', text: t }); buy.insertAdjacentElement('afterend', e); };
     buy.addEventListener('click', async () => {
       const url = r.url || r.finalUrl;
@@ -223,44 +263,116 @@
       try {
         const res = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
         const data = await res.json().catch(() => null);
-        if (data && data.ok && typeof data.payUrl === 'string' && data.payUrl.startsWith('https://')) {
-          location.assign(data.payUrl);
-          return;
-        }
+        if (data && data.ok && typeof data.payUrl === 'string' && data.payUrl.startsWith('https://')) { location.assign(data.payUrl); return; }
         sayError((data && data.error) || 'We could not start the payment. Nothing has been charged.');
       } catch {
         sayError('We could not reach the payment page. Nothing has been charged. Check your connection and try again.');
       }
-      buy.disabled = false; buy.textContent = full.price ? `Unlock for ${full.price}` : 'Unlock the full report';
+      buy.disabled = false; buy.textContent = label;
     });
-    return h('div', { class: 'unlock' }, head, h('div', {}, buy, h('p', { class: 'fine', text: 'Pay once for this report. No account, no subscription.' })));
+    return h('div', { class: 'unlock' }, head, h('div', {}, buy, h('p', { class: 'fine', text: 'Pay once for this site. No account, no subscription.' })));
+  }
+
+  // ---------- The launch pack ----------
+  function copyable(label, text) {
+    if (!text) return null;
+    return h('div', { class: 'copyable' }, h('span', { class: 'lbl', text: label }), String(text), copyButton(String(text)));
+  }
+  function packOutput(p) {
+    const out = h('div', { class: 'pack-out' });
+    const sec = (title, ...kids) => { const k = kids.flat().filter(Boolean); if (k.length) out.append(h('section', {}, h('h4', { text: title }), k)); };
+    sec('In one sentence', copyable('Positioning', p.positioning));
+    if (Array.isArray(p.fixFirst)) sec('Fix these first', h('ol', {}, p.fixFirst.map((t) => h('li', { text: t }))));
+    if (p.search) sec('For Google', copyable('Page title', p.search.title), copyable('Meta description', p.search.description));
+    if (p.share) sec('For shared links', copyable('Preview title', p.share.title), copyable('Preview text', p.share.description), copyable('Preview image idea', p.share.imageIdea));
+    if (p.hero) sec('Your first screen', copyable('Headline', p.hero.headline), copyable('Line under it', p.hero.subhead), copyable('Button', p.hero.cta));
+    if (p.listing) sec('For directory listings', copyable('Tagline', p.listing.tagline), copyable('Short description', p.listing.short), copyable('Tags', Array.isArray(p.listing.tags) ? p.listing.tags.join(', ') : ''));
+    if (Array.isArray(p.places) && p.places.length) sec('Where to launch', h('ul', {}, p.places.map((x) => h('li', {}, h('strong', { text: x.name }), ` ${x.why || ''}`, x.tip ? h('div', { class: 'muted', text: `Tip: ${x.tip}` }) : null))), h('p', { class: 'muted', text: 'Read each community’s rules before you post. Many ban links in the post itself.' }));
+    const posts = p.posts || {};
+    sec('Launch posts',
+      posts.productHunt && copyable('Product Hunt tagline', posts.productHunt.tagline),
+      posts.productHunt && copyable('Product Hunt first comment', posts.productHunt.firstComment),
+      posts.showHN && copyable('Show HN title', posts.showHN.title),
+      posts.showHN && copyable('Show HN text', posts.showHN.text),
+      posts.reddit && copyable(`Reddit post${posts.reddit.subreddit ? ` (${posts.reddit.subreddit})` : ''}`, `${posts.reddit.title || ''}\n\n${posts.reddit.body || ''}`),
+      Array.isArray(posts.x) ? posts.x.map((t, n) => copyable(`X post ${n + 1}`, t)) : null,
+      posts.linkedin && copyable('LinkedIn', posts.linkedin));
+    if (Array.isArray(p.searchTerms) && p.searchTerms.length) sec('Find niche communities by searching for', h('ul', {}, p.searchTerms.map((t) => h('li', { text: t }))));
+    if (Array.isArray(p.plan) && p.plan.length) sec('Your 14-day plan', h('ol', {}, p.plan.map((d) => h('li', {}, h('strong', { text: `${d.day || ''}: ` }), d.do || ''))));
+    if (!p.complete) out.append(h('p', { class: 'muted', text: 'Part of your pack did not come through. Write it again to get the rest.' }));
+    return out;
+  }
+  function packBlock(r) {
+    if (!r.full || !r.full.packReady) return null;
+    const box = h('div', { class: 'pack', id: 'pack' });
+    const about = h('textarea', { name: 'about', required: true, maxlength: '400', placeholder: 'A shift-planning app for small cafés. Staff swap shifts on their phone and the owner approves.' });
+    const audience = h('input', { name: 'audience', maxlength: '300', placeholder: 'Café owners with under 20 staff' });
+    const market = h('input', { name: 'market', maxlength: '120', placeholder: 'UK and India' });
+    const go = h('button', { class: 'btn', type: 'submit', text: 'Write my launch pack' });
+    const status = h('p', { class: 'muted', role: 'status' });
+    const form = h('form', {},
+      h('label', {}, 'What does your app do?', h('span', { text: 'One or two sentences, in your own words.' }), about),
+      h('label', {}, 'Who is it for?', audience),
+      h('label', {}, 'Where are your users?', market),
+      h('div', {}, go), status);
+    const out = h('div');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (about.value.trim().length < 10) { status.textContent = 'Tell us in a sentence what your app does.'; about.focus(); return; }
+      go.disabled = true; go.textContent = 'Writing… about half a minute'; status.textContent = '';
+      try {
+        const findings = r.items.filter((i) => i.level !== 'info').map((i) => ({ area: i.area, level: i.level, headline: i.headline }));
+        const headers = { 'content-type': 'application/json' };
+        const pk = (() => { try { return sessionStorage.getItem('unbork:preview') || ''; } catch { return ''; } })();
+        if (pk) headers['x-unbork-preview'] = pk;
+        const res = await fetch('/api/pack', { method: 'POST', headers, body: JSON.stringify({ url: r.url || r.finalUrl, about: about.value, audience: audience.value, market: market.value, findings }) });
+        const data = await res.json().catch(() => null);
+        if (data && data.ok && data.pack) { out.replaceChildren(packOutput(data.pack)); form.hidden = true; }
+        else status.textContent = (data && data.error) || 'We could not write your pack just now. Try again in a minute.';
+      } catch { status.textContent = 'We could not reach the server. Check your connection and try again.'; }
+      go.disabled = false; go.textContent = 'Write my launch pack';
+    });
+    box.append(h('p', { class: 'ai-label' }, h('span', { class: 'spark', 'aria-hidden': 'true' }), 'Your launch pack'),
+      h('h3', { text: 'Now let’s get it in front of people.' }),
+      h('p', { class: 'muted', text: 'Tell us three things and Claude writes your launch copy, posts and plan from your live site and this report. Nothing you type is stored.' }),
+      form, out);
+    return box;
   }
 
   function render(r) {
     const when = new Date(r.checkedAt);
-    const site = r.items.filter((i) => i.group !== 'legal');
-    const legal = r.items.filter((i) => i.group === 'legal');
-    const lightClass = r.verdict === 'red' ? 'red' : (r.verdict === 'amber' || legal.some((i) => i.level === 'amber')) ? 'amber' : 'green';
-    const again = h('button', { class: 'btn ghost again', type: 'button', text: 'Check another site' });
+    const areas = Array.isArray(r.areas) ? r.areas : [];
+    const clear = areas.filter((a) => a.status === 'green').length;
+    const pct = areas.length ? Math.round((clear / areas.length) * 5) * 20 : 0;
+    const again = h('button', { class: 'btn ghost', type: 'button', text: 'Check another site' });
     again.addEventListener('click', () => { input.value = ''; input.focus(); window.scrollTo({ top: 0 }); });
+    const save = h('button', { class: 'btn ghost', type: 'button', text: 'Save as PDF' });
+    save.addEventListener('click', () => window.print());
+
+    const verdictText = r.ai && r.ai.text ? r.ai.text : plainVerdict(r);
+    const verdictBox = h('div', { class: 'ai-box' },
+      r.ai && r.ai.text ? h('p', { class: 'ai-label' }, h('span', { class: 'spark', 'aria-hidden': 'true' }), 'Verdict, written by AI for this site') : h('p', { class: 'ai-label', text: 'Verdict' }),
+      h('p', { text: verdictText }));
 
     out.replaceChildren(h('div', { class: 'wrap' },
-      h('div', { class: 'verdict' },
-        h('div', { class: `light ${lightClass}`, role: 'img', 'aria-label': lightClass === 'red' ? 'Red' : lightClass === 'amber' ? 'Amber' : 'Green' }),
-        h('div', {}, h('h2', { tabindex: '-1', id: 'report-title', text: headline(r) }),
-          h('p', { class: 'meta' }, h('code', { text: r.finalUrl || r.url }), `, checked ${when.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`)),
-        again),
-      normalResult(r),
-      group('Fix now', site.filter((i) => i.level === 'red')),
-      group('Fix soon', site.filter((i) => i.level === 'amber')),
-      group('Legal and privacy', legal),
-      group('Worth adding', site.filter((i) => i.level === 'info')),
-      r.safe && r.safe.length ? h('div', { class: 'group' }, h('h3', { text: 'What is fine' }), h('ul', { class: 'safe-list' }, r.safe.map((t) => h('li', { text: t })))) : null,
-      r.notes && r.notes.length ? h('div', { class: 'group' }, h('h3', { text: 'What we could not check' }), h('ul', { class: 'note-list' }, r.notes.map((t) => h('li', { text: t })))) : null,
+      h('div', { class: 'r-head' },
+        h('div', { class: 's-top' },
+          h('div', { class: `ring p${pct}`, role: 'img', 'aria-label': `${clear} of ${areas.length} areas clear` }, h('b', {}, String(clear), h('small', { text: `/${areas.length}` }))),
+          h('div', {}, h('p', { class: 'kicker', text: 'Your report' }),
+            h('h2', { tabindex: '-1', id: 'report-title', class: 'r-title', text: verdictLine(r) }),
+            h('p', { class: 'muted' }, h('code', { text: r.finalUrl || r.url }), `, ${when.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`))),
+        h('div', { class: 'r-actions' }, save, again)),
+      areaTiles(areas),
+      verdictBox,
+      areas.map((a) => areaSection(a, r.items)),
+      h('div', { class: 'r-more' },
+        r.safe && r.safe.length ? h('details', {}, h('summary', { text: `What is fine (${r.safe.length})` }), h('ul', { class: 'safe-list' }, r.safe.map((t) => h('li', { text: t })))) : null,
+        r.notes && r.notes.length ? h('details', {}, h('summary', { text: `What we could not check (${r.notes.length})` }), h('ul', { class: 'note-list' }, r.notes.map((t) => h('li', { text: t })))) : null),
       unlockBlock(r),
+      packBlock(r),
       h('p', { class: 'disclaimer', text: 'Unbork reports what anyone can see from outside your site. It is not a security audit and not legal advice, and a clean report does not mean nothing is wrong behind a login or in your database.' })));
     out.hidden = false;
-    out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    out.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
     $('#report-title').focus({ preventScroll: true });
   }
 })();
