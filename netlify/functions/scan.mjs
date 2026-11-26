@@ -39,6 +39,7 @@ function summarise(report) {
     verdict: report.verdict,
     found: report.items.map((i) => ({ id: i.id, level: i.level })),
     scripts: report.scripts,
+    emailLookup: report.emailLookup,
     ms: report.ms,
   };
 }
