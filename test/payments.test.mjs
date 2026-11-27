@@ -174,22 +174,18 @@ test('payments stay off until all four settings are present', () => {
   assert.equal(paymentsReady(paymentsConfig({ ...ready, UNBORK_UNLOCK_SECRET: 'short' })), false);
 });
 
-test('the server picks the currency, and dollars need international switched on', () => {
+test('one price for everyone, in rupees, wherever the payer is', () => {
   const home = paymentsConfig(ready);
   const abroad = paymentsConfig({ ...ready, UNBORK_INTERNATIONAL: 'on' });
-  assert.equal(currencyFor('IN', home), 'INR');
-  assert.equal(currencyFor('IN', abroad), 'INR');
-  assert.equal(currencyFor('GB', home), 'INR');
-  assert.equal(currencyFor('GB', abroad), 'USD');
-  assert.equal(currencyFor('', home), 'INR');
-  assert.equal(priceFor('INR').label, '₹1,499');
-  assert.equal(priceFor('USD').label, '$19');
+  for (const [c, cfg] of [['IN', home], ['GB', home], ['GB', abroad], ['US', abroad], ['', home]]) assert.equal(currencyFor(c, cfg), 'INR');
+  assert.equal(priceFor('INR').label, '₹699');
+  assert.equal(priceFor('USD'), null);
   assert.equal(priceFor('EUR'), null);
 });
 
 test('the price in the code is the price on the pricing page', () => {
-  assert.equal(PRICES.INR.amount, 149900);
-  assert.equal(PRICES.USD.amount, 1900);
+  assert.equal(PRICES.INR.amount, 69900);
+  assert.deepEqual(Object.keys(PRICES), ['INR']);
 });
 
 test('the same address written differently is the same report', () => {

@@ -96,7 +96,7 @@
   function busy(on) {
     progress(on);
     form.classList.toggle('busy', on);
-    go.disabled = on; go.textContent = on ? 'Checking…' : 'Check my site';
+    go.disabled = on; go.textContent = on ? 'Checking…' : 'Check it free';
     form.setAttribute('aria-busy', on ? 'true' : 'false');
   }
   function showError(t) { err.textContent = t; err.hidden = false; }
@@ -249,7 +249,7 @@
     }
     const n = full.fixes || 0;
     const head = h('div', {}, h('h3', { text: n ? `${plural(n, 'fix', 'fixes')} and a launch pack, ready for this site.` : 'A launch pack, ready for this site.' }),
-      h('p', { text: 'The full report gives you every fix as steps and as a prompt to paste into your builder, then writes your launch pack: search and share copy, launch posts, where your users are, and a 14-day plan. Paid once, refundable for seven days.' }));
+      h('p', { text: 'Every fix as steps and a prompt to paste into your builder. Then your launch pack: people asking for what you built right now, where your users are, every post written, and a 14-day plan. Paid once, refundable for seven days.' }));
     if (!full.onSale) {
       return h('div', { class: 'unlock' }, head, h('div', {}, h('button', { class: 'btn', type: 'button', disabled: true, text: 'Launching soon' }), h('p', { class: 'fine' }, h('a', { href: '/pricing', text: 'What it costs' }))));
     }
@@ -281,6 +281,21 @@
   function packOutput(p) {
     const out = h('div', { class: 'pack-out' });
     const sec = (title, ...kids) => { const k = kids.flat().filter(Boolean); if (k.length) out.append(h('section', {}, h('h4', { text: title }), k)); };
+    const people = p.people || {};
+    const leads = Array.isArray(people.leads) ? people.leads.filter((l) => l && /^https:\/\//.test(l.url || '')) : [];
+    if (leads.length) {
+      sec(`People asking for this (${leads.length})`,
+        h('p', { class: 'muted', text: 'Recent public threads where someone asks for what your app does, found by live search. Open each one before you reply, answer their question first, and post as yourself.' }),
+        leads.map((l) => h('div', { class: 'lead' },
+          h('p', { class: 'lead-where' }, h('strong', { text: l.where || 'Thread' }), ' · ', h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer nofollow', text: 'Open the thread' })),
+          h('p', { text: l.asks || '' }),
+          l.fit ? h('p', { class: 'muted', text: `Why it fits: ${l.fit}` }) : null,
+          copyable('A reply to start from', l.reply))));
+    } else {
+      sec('People asking for this',
+        h('p', { class: 'muted', text: people.searched ? 'We searched and found no recent threads that truly fit your app. That is common for a new idea. Run these searches each week instead:' : 'The search did not come through this time. Write the pack again to try once more.' }));
+    }
+    if (Array.isArray(people.watch) && people.watch.length) sec('Search these each week', h('ul', {}, people.watch.map((t) => h('li', { text: t }))));
     sec('In one sentence', copyable('Positioning', p.positioning));
     if (Array.isArray(p.fixFirst)) sec('Fix these first', h('ol', {}, p.fixFirst.map((t) => h('li', { text: t }))));
     if (p.search) sec('For Google', copyable('Page title', p.search.title), copyable('Meta description', p.search.description));
@@ -319,7 +334,7 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (about.value.trim().length < 10) { status.textContent = 'Tell us in a sentence what your app does.'; about.focus(); return; }
-      go.disabled = true; go.textContent = 'Writing… about half a minute'; status.textContent = '';
+      go.disabled = true; go.textContent = 'Searching and writing… about a minute'; status.textContent = '';
       try {
         const findings = r.items.filter((i) => i.level !== 'info').map((i) => ({ area: i.area, level: i.level, headline: i.headline }));
         const headers = { 'content-type': 'application/json' };
@@ -334,7 +349,7 @@
     });
     box.append(h('p', { class: 'ai-label' }, h('span', { class: 'spark', 'aria-hidden': 'true' }), 'Your launch pack'),
       h('h3', { text: 'Now let’s get it in front of people.' }),
-      h('p', { class: 'muted', text: 'Tell us three things and Claude writes your launch copy, posts and plan from your live site and this report. Nothing you type is stored.' }),
+      h('p', { class: 'muted', text: 'Tell us three things. Claude reads your live site and this report, searches public forums for people asking for what you built, and writes your launch. It takes about a minute. Nothing you type is stored.' }),
       form, out);
     return box;
   }

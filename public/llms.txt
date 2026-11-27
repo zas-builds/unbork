@@ -4,7 +4,7 @@
 
 ## Pages
 - [Check a site](https://idyllic-tapioca-a4846d.netlify.app/): the free check, with a sample report.
-- [Pricing](https://idyllic-tapioca-a4846d.netlify.app/pricing): the full report and launch pack is 1,499 rupees in India or 19 dollars elsewhere, paid once per site, refundable for seven days. It adds a fix and a paste-ready prompt for every problem, and a launch pack written by AI for the app (search and share copy, launch posts, where to launch, a 14-day plan). Not on sale yet.
+- [Pricing](https://idyllic-tapioca-a4846d.netlify.app/pricing): every fix and the launch pack cost 699 rupees, one price everywhere (about 7 dollars), paid once per site, refundable for seven days. It adds a fix and a paste-ready prompt for every problem, and a launch pack written by AI for the app: recent public threads where people ask for what it does (found by live search, each linked), positioning, where to launch, launch posts, search and share copy, and a 14-day plan. Not on sale yet.
 - [Refunds](https://idyllic-tapioca-a4846d.netlify.app/refunds)
 - [Privacy](https://idyllic-tapioca-a4846d.netlify.app/privacy)
 

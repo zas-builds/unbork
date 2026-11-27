@@ -7,7 +7,10 @@ five areas: Works, Safe (including keys that can run up a bill), Legal,
 Findable (Google, AI assistants, share previews) and Email (SPF, DMARC,
 Supabase's test sender). The free check shows every problem and an AI-written
 verdict; the paid full report (not live yet) adds fix steps, a paste-ready
-prompt per problem and an AI-written launch pack.
+prompt per problem and an AI-written launch pack, including recent public
+threads where people ask for what the app does (Anthropic web search, limited
+to Reddit, Hacker News and Indie Hackers; a thread is kept only if its address
+came back from the search). One price: Rs 699, charged in rupees everywhere.
 
 AI (lib/ai.mjs) is off unless `UNBORK_AI=on` and `ANTHROPIC_API_KEY` are set.
 

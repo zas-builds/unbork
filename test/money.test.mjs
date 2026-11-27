@@ -16,17 +16,16 @@ const toml = readFileSync('netlify.toml', 'utf8');
 
 // The decided price, in one place. Changing it here should break every page
 // that disagrees, which is the point.
-const INR = '&#8377;1,499';
-const USD = '$19';
+const INR = '&#8377;699';
 
 test('every page states the same price', () => {
   for (const [name, html] of [['pricing', pricing], ['home', home], ['refunds', refunds]]) {
-    assert.ok(html.includes(INR), `${name} must show the rupee price`);
-    assert.ok(html.includes(USD), `${name} must show the dollar price`);
+    assert.ok(html.includes(INR), `${name} must show the price`);
+    assert.doesNotMatch(html, /\$\d+ (if|outside|elsewhere)|\$19\b/, `${name} still shows a separate dollar price`);
   }
   // No stray older price anywhere.
   for (const html of [pricing, home, refunds]) {
-    assert.doesNotMatch(html, /\$9\b|&#8377;799|₹799/, 'an old price is still on the page');
+    assert.doesNotMatch(html, /\$9\b|\$19\b|&#8377;799|₹799|&#8377;1,499|₹1,499/, 'an old price is still on the page');
   }
 });
 

@@ -18,7 +18,9 @@ test('AI is off unless both the switch and a real key are set', () => {
 
 test('a call sends the key in a header, never in the prompt, and reads the text back', async () => {
   const r = await callClaude({ key: 'secret-key-value', model: MODELS.summary, system: 's', prompt: 'p', maxTokens: 10, timeoutMs: 1000, fetchImpl: reply('hello') });
-  assert.deepEqual(r, { ok: true, text: 'hello' });
+  assert.equal(r.ok, true);
+  assert.equal(r.text, 'hello');
+  assert.equal(reply.last.body.tools, undefined, 'no tools unless asked for');
   assert.equal(reply.last.init.headers['x-api-key'], 'secret-key-value');
   assert.ok(!reply.last.init.body.includes('secret-key-value'));
   assert.equal(reply.last.body.model, 'claude-haiku-5-5');
@@ -61,4 +63,48 @@ test('the pack endpoint refuses when off, and when nobody has paid', async () =>
     r = await pack(req({ url: 'myapp.example', about: 'short' }));
     assert.equal(r.status, 400);
   } finally { process.env = before; }
+});
+
+test('a lead survives only if its address came back from the search itself', async () => {
+  const { keepRealLeads, searchedUrls, LEADS_TOOL, LEAD_DOMAINS } = await import('../lib/ai.mjs');
+  const content = [
+    { type: 'server_tool_use', name: 'web_search', input: { query: 'rota app small cafe' } },
+    { type: 'web_search_tool_result', content: [
+      { type: 'web_search_result', url: 'https://www.reddit.com/r/smallbusiness/comments/abc/any_rota_app/', title: 't' },
+      { type: 'web_search_result', url: 'https://example.com/blog/rota', title: 't' },
+    ] },
+    { type: 'text', text: '{}' },
+  ];
+  assert.equal(searchedUrls(content).size, 2);
+  const parsed = { leads: [
+    { url: 'https://www.reddit.com/r/smallbusiness/comments/abc/any_rota_app/', where: 'r/smallbusiness', asks: 'a', fit: 'f', reply: 'r' },
+    { url: 'https://www.reddit.com/r/smallbusiness/comments/abc/any_rota_app/', where: 'dup' },
+    { url: 'https://www.reddit.com/r/cafe/comments/zzz/made_up/', where: 'invented' },
+    { url: 'https://example.com/blog/rota', where: 'not a forum' },
+    { url: 'javascript:alert(1)' },
+  ], watch: ['rota app for cafe', 42] };
+  const out = keepRealLeads(parsed, content);
+  assert.deepEqual(out.leads.map((l) => l.where), ['r/smallbusiness']);
+  assert.deepEqual(out.watch, ['rota app for cafe']);
+  assert.equal(keepRealLeads(null, content).leads.length, 0);
+  // The tool is the basic search, held to public forums.
+  assert.equal(LEADS_TOOL.type, 'web_search_20250305');
+  assert.deepEqual(LEADS_TOOL.allowed_domains, LEAD_DOMAINS);
+  assert.ok(!('blocked_domains' in LEADS_TOOL), 'allowed and blocked domains cannot be combined');
+});
+
+test('the pack sends the search tool only with the leads request, and survives a failed search', async () => {
+  const bodies = [];
+  const a = JSON.stringify({ positioning: 'x' });
+  const b = JSON.stringify({ places: [], posts: {}, plan: [] });
+  const f = async (url, init) => {
+    const body = JSON.parse(init.body); bodies.push(body);
+    if (body.tools) return new Response('{}', { status: 500 });
+    return new Response(JSON.stringify({ content: [{ type: 'text', text: bodies.length === 1 ? a : b }] }), { status: 200 });
+  };
+  const out = await writePack({ head: {}, url: 'https://a.example/', about: 'Shift planning for cafés', findings: [] }, { key: 'k' }, { fetchImpl: f });
+  assert.equal(bodies.filter((x) => x.tools).length, 1);
+  assert.equal(out.people.searched, false);
+  assert.deepEqual(out.people.leads, []);
+  assert.equal(out.complete, true);
 });
