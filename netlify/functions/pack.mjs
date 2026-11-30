@@ -6,12 +6,13 @@
 // findings it was just shown. We read the live page's head again ourselves,
 // so the title and description the pack works from are the site's own.
 //
-// Nothing here is stored: the pack goes back to the browser and is gone.
+// Nothing about the pack is stored: it goes back to the browser and is gone.
+// The only thing written is a count on the payment record (see unlocks.mjs).
 
 import { safeFetch } from '../../lib/safeFetch.mjs';
 import { normaliseUrl } from '../../lib/url.mjs';
 import { readHead } from '../../lib/meta.mjs';
-import { isUnlocked } from '../../lib/unlocks.mjs';
+import { unlockRecord, packsLeft, countPack, MAX_PACKS } from '../../lib/unlocks.mjs';
 import { paymentsConfig, paymentsReady } from '../../lib/payments.mjs';
 import { previewUnlocked } from '../../lib/preview.mjs';
 import { aiConfig, writePack } from '../../lib/ai.mjs';
@@ -57,8 +58,11 @@ export default async function handler(request) {
   if (!ai.on) return json({ ok: false, error: 'The launch pack is not switched on yet. Nothing has been charged for it.' }, 503);
 
   const settings = paymentsConfig(process.env);
-  const paid = paymentsReady(settings) ? await isUnlocked(url, settings.pepper) : false;
-  if (!paid && !previewUnlocked(request)) return json({ ok: false, error: 'The launch pack comes with the full report for this address.' }, 402);
+  const owner = previewUnlocked(request);
+  const found = !owner && paymentsReady(settings) ? await unlockRecord(url, settings.pepper) : null;
+  if (!found && !owner) return json({ ok: false, error: 'The launch pack comes with a paid plan for this address.' }, 402);
+  // One payment covers the pack and a couple of rewrites, not an open tap.
+  if (found && packsLeft(found.record) <= 0) return json({ ok: false, error: `Your pack has been written ${MAX_PACKS} times for this payment, which is the most one payment covers. Everything it wrote is still yours to use.` }, 429);
 
   const findings = Array.isArray(body.findings) ? body.findings.slice(0, 25).map((f) => ({
     area: str(f && f.area, 12), level: str(f && f.level, 6), headline: str(f && f.headline, 160),
@@ -66,6 +70,7 @@ export default async function handler(request) {
 
   const head = await liveHead(url);
   const pack = await writePack({ head, url, about, audience: str(body.audience, 300), market: str(body.market, 120), findings }, ai).catch(() => null);
-  if (!pack) return json({ ok: false, error: 'We could not write your pack just now. Nothing extra has been charged. Try again in a minute.' }, 502);
-  return json({ ok: true, pack });
+  if (!pack) return json({ ok: false, error: 'We could not write your pack just now. This attempt does not count towards your limit. Try again in a minute.' }, 502);
+  if (found) await countPack(found);
+  return json({ ok: true, pack, left: found ? Math.max(0, packsLeft(found.record) - 1) : null });
 }

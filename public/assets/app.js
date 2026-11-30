@@ -47,7 +47,7 @@
     yes: 'Payment received. Here is your full report, with the fix steps and prompts. You can re-check this address free for the next seven days.',
     late: 'Payment received. Your fixes take a few seconds to register. Run the check again and they will be there.',
     no: 'The payment was not completed, so nothing has been charged.',
-    bad: 'We could not confirm that payment. If money has left your account, use the contact details on our refunds page and we will put it right.',
+    bad: 'We could not confirm that payment. If money has left your account, write to us with the payment reference and we will put it right.',
     off: 'The full report is not on sale yet, so nothing has been charged.',
   };
 
@@ -62,7 +62,7 @@
   if (paid && PAID_NOTE[paid]) {
     const note = h('div', { class: `paid-note ${paid === 'yes' || paid === 'late' ? 'good' : 'plainly'}`, role: 'status' },
       h('p', { text: PAID_NOTE[paid] }),
-      paid === 'bad' ? h('p', {}, h('a', { href: '/refunds', text: 'Refunds and contact' })) : null);
+      paid === 'bad' ? h('p', {}, h('a', { href: '/refunds#contact', text: 'Contact us' })) : null);
     form.insertAdjacentElement('afterend', note);
     history.replaceState(null, '', location.pathname);
   }
@@ -249,9 +249,9 @@
     }
     const n = full.fixes || 0;
     const head = h('div', {}, h('h3', { text: n ? `${plural(n, 'fix', 'fixes')} and a launch pack, ready for this site.` : 'A launch pack, ready for this site.' }),
-      h('p', { text: 'Every fix as steps and a prompt to paste into your builder. Then your launch pack: people asking for what you built right now, where your users are, every post written, and a 14-day plan. Paid once, refundable for seven days.' }));
+      h('p', { text: 'Every fix as steps and a prompt to paste into your builder. Then your launch pack: people asking for what you built right now, where your users are, every post written, and a 14-day plan.' }));
     if (!full.onSale) {
-      return h('div', { class: 'unlock' }, head, h('div', {}, h('button', { class: 'btn', type: 'button', disabled: true, text: 'Launching soon' }), h('p', { class: 'fine' }, h('a', { href: '/pricing', text: 'What it costs' }))));
+      return h('div', { class: 'unlock' }, head, h('div', {}, h('button', { class: 'btn', type: 'button', disabled: true, text: 'Not on sale yet' }), h('p', { class: 'fine' }, h('a', { href: '/pricing', text: 'See the plans' }))));
     }
     const label = full.price ? `Unlock for ${full.price}` : 'Unlock the full report';
     const buy = h('button', { class: 'btn light', type: 'button', text: label });
@@ -270,7 +270,7 @@
       }
       buy.disabled = false; buy.textContent = label;
     });
-    return h('div', { class: 'unlock' }, head, h('div', {}, buy, h('p', { class: 'fine', text: 'Pay once for this site. No account, no subscription.' })));
+    return h('div', { class: 'unlock' }, head, h('div', {}, buy, h('p', { class: 'fine', text: 'Pay once for this site. No account.' })));
   }
 
   // ---------- The launch pack ----------
@@ -342,14 +342,18 @@
         if (pk) headers['x-unbork-preview'] = pk;
         const res = await fetch('/api/pack', { method: 'POST', headers, body: JSON.stringify({ url: r.url || r.finalUrl, about: about.value, audience: audience.value, market: market.value, findings }) });
         const data = await res.json().catch(() => null);
-        if (data && data.ok && data.pack) { out.replaceChildren(packOutput(data.pack)); form.hidden = true; }
+        if (data && data.ok && data.pack) {
+          out.replaceChildren(packOutput(data.pack));
+          form.hidden = true;
+          if (typeof data.left === 'number') out.append(h('p', { class: 'muted', text: data.left ? `You can write this pack ${plural(data.left, 'more time', 'more times')} with this payment.` : 'That was the last rewrite this payment covers. Everything above is yours to keep.' }));
+        }
         else status.textContent = (data && data.error) || 'We could not write your pack just now. Try again in a minute.';
       } catch { status.textContent = 'We could not reach the server. Check your connection and try again.'; }
       go.disabled = false; go.textContent = 'Write my launch pack';
     });
-    box.append(h('p', { class: 'ai-label' }, h('span', { class: 'spark', 'aria-hidden': 'true' }), 'Your launch pack'),
+    box.append(h('p', { class: 'ai-label', text: 'Your launch pack' }),
       h('h3', { text: 'Now let’s get it in front of people.' }),
-      h('p', { class: 'muted', text: 'Tell us three things. Claude reads your live site and this report, searches public forums for people asking for what you built, and writes your launch. It takes about a minute. Nothing you type is stored.' }),
+      h('p', { class: 'muted', text: 'Tell us three things. We read your live site and this report, search public forums for people asking for what you built, and write your launch. It takes about a minute. Nothing you type is stored.' }),
       form, out);
     return box;
   }
@@ -366,7 +370,7 @@
 
     const verdictText = r.ai && r.ai.text ? r.ai.text : plainVerdict(r);
     const verdictBox = h('div', { class: 'ai-box' },
-      r.ai && r.ai.text ? h('p', { class: 'ai-label' }, h('span', { class: 'spark', 'aria-hidden': 'true' }), 'Verdict, written by AI for this site') : h('p', { class: 'ai-label', text: 'Verdict' }),
+      r.ai && r.ai.text ? h('p', { class: 'ai-label', text: 'Verdict, written by AI for this site' }) : h('p', { class: 'ai-label', text: 'Verdict' }),
       h('p', { text: verdictText }));
 
     out.replaceChildren(h('div', { class: 'wrap' },
@@ -384,8 +388,7 @@
         r.safe && r.safe.length ? h('details', {}, h('summary', { text: `What is fine (${r.safe.length})` }), h('ul', { class: 'safe-list' }, r.safe.map((t) => h('li', { text: t })))) : null,
         r.notes && r.notes.length ? h('details', {}, h('summary', { text: `What we could not check (${r.notes.length})` }), h('ul', { class: 'note-list' }, r.notes.map((t) => h('li', { text: t })))) : null),
       unlockBlock(r),
-      packBlock(r),
-      h('p', { class: 'disclaimer', text: 'Unbork reports what anyone can see from outside your site. It is not a security audit and not legal advice, and a clean report does not mean nothing is wrong behind a login or in your database.' })));
+      packBlock(r)));
     out.hidden = false;
     out.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
     $('#report-title').focus({ preventScroll: true });

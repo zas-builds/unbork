@@ -10,7 +10,15 @@ verdict; the paid full report (not live yet) adds fix steps, a paste-ready
 prompt per problem and an AI-written launch pack, including recent public
 threads where people ask for what the app does (Anthropic web search, limited
 to Reddit, Hacker News and Indie Hackers; a thread is kept only if its address
-came back from the search). One price: Rs 699, charged in rupees everywhere.
+came back from the search). Plans, in rupees for everyone: Free; Launch Rs 699
+once per site; Grow Rs 999 per 30 days, no auto-renewal (Grow is not built
+yet). Payments are final; a payment that fails to unlock is unlocked or
+returned.
+
+Cost limits: one payment writes the launch pack at most MAX_PACKS (3) times
+(lib/unlocks.mjs); past AI_VERDICTS_PER_DAY (300) checks a day the report uses
+the plain verdict (netlify/functions/scan.mjs); the AI account has its own
+monthly spend limit.
 
 AI (lib/ai.mjs) is off unless `UNBORK_AI=on` and `ANTHROPIC_API_KEY` are set.
 

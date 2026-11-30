@@ -20,7 +20,7 @@
 </header>
 <main class="doc" id="main"><div class="wrap">
 <h1>Privacy policy</h1>
-<p class="updated">Last updated 28 November 2026</p>
+<p class="updated">Last updated 30 November 2026</p>
 
 <p>The short version: Unbork has no accounts, sets no cookies, runs no analytics and does not keep the addresses you check or the reports it produces. The one thing we keep for a free check is a count of how many checks were run each day, with nothing attached to it. If you pay for a full report we keep one more record, for seven days, and it holds a one-way hash of the address rather than the address itself. Both are described below.</p>
 
@@ -55,7 +55,7 @@
 <p>One small exception, which is not tracking and not a cookie: if you start a payment, your browser remembers the address you were checking for the rest of that tab, so that coming back from the payment page can show you the right report. It is held in your own browser, it is never sent to us except as part of the check you ask for, and closing the tab removes it.</p>
 
 <h2>How long we keep data</h2>
-<p>Unbork keeps nothing about you or your site after a free check finishes, and nothing from the AI parts. The only things kept are the daily count described above, for 90 days, and, if you pay for a full report, the three-part record described under paid reports, for seven days. Request data held by Netlify is kept according to Netlify’s own policy.</p>
+<p>Unbork keeps nothing about you or your site after a free check finishes, and nothing from the AI parts. The only things kept are the daily count described above, for 90 days, and, if you pay for a full report, the four-part record described under paid plans, for seven days. Request data held by Netlify is kept according to Netlify’s own policy.</p>
 
 <h2>Your rights</h2>
 <p>Depending on where you live, you may have the right to ask what data we hold about you, to have it corrected or deleted, and to object to how it is used. Because the only thing Unbork stores is a count that is not about anyone, in most cases there will be nothing to give you, but write to <span class="todo">[contact email, to be added]</span> and we will answer. If you are in the EU or UK you can also complain to your data protection authority.</p>
@@ -63,12 +63,12 @@
 <h2>Children</h2>
 <p>Unbork is meant for people who build and run websites, and is not aimed at children.</p>
 
-<h2 id="paid">If you pay for a full report</h2>
+<h2 id="paid">If you pay for a plan</h2>
 <p>Paid reports are not on sale yet. What follows is how the payment part is already built, so that it is published before anybody can be charged rather than after.</p>
 <p><strong>Who takes the payment.</strong> Razorpay. When you choose to unlock a report we ask Razorpay to create a payment link and send you to Razorpay’s own page to pay. Your card or bank details go to Razorpay and never reach us: we never see them and we could not store them if we wanted to. Razorpay handles them under <a href="https://razorpay.com/privacy/" rel="noopener">its own privacy policy</a>. We do not ask Razorpay to email or text you anything.</p>
 <p><strong>What Razorpay is told.</strong> An amount, a currency, and one reference. The reference is the one-way hash described below, so Razorpay is not told which site you checked. We do not send it your name, email address or phone number, because we do not have them.</p>
-<p><strong>What we store, and for how long.</strong> One record per paid report, for seven days, holding exactly three things: a one-way hash of the address you checked, the payment reference Razorpay gives us, and the date the unlock runs out. There is no account, no email address, no name, no copy of your report and no record of what the report said. The hash is made with a secret that is held only in our server’s settings and is not stored alongside it, so the file on its own cannot be turned back into your address. We keep the record so that your report stays unlocked, and so that you can re-run the same check free for seven days to confirm each fix worked. Once it runs out it unlocks nothing, and it is deleted the next time anything asks about that address.</p>
-<p><strong>Refunds.</strong> If you ask for a refund we process it through Razorpay, which needs the payment reference above. The refund policy is at <a href="/refunds">/refunds</a>.</p>
+<p><strong>What we store, and for how long.</strong> One record per paid plan, for seven days, holding exactly four things: a one-way hash of the address you checked, the payment reference Razorpay gives us, the date the unlock runs out, and a count of how many times your launch pack has been written (so one payment cannot be used for unlimited packs). There is no account, no email address, no name, no copy of your report and no record of what the report said. The hash is made with a secret that is held only in our server’s settings and is not stored alongside it, so the file on its own cannot be turned back into your address. We keep the record so that your report stays unlocked, and so that you can re-run the same check free for seven days to confirm each fix worked. Once it runs out it unlocks nothing, and it is deleted the next time anything asks about that address.</p>
+<p><strong>If a payment does not unlock.</strong> We use the payment reference above to find it in Razorpay and put it right. See <a href="/refunds">cancellations and refunds</a>.</p>
 
 <h2>Changes</h2>
 <p>If this policy changes, the date at the top will change with it.</p>
@@ -80,18 +80,18 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5.5A10.5 10.5 0 1 0 26.5 16" fill="none" stroke="#1a1d23" stroke-width="3.4" stroke-linecap="round"/><path d="M26.5 16A10.5 10.5 0 0 0 16 5.5" fill="none" stroke="#3047ff" stroke-width="3.4" stroke-linecap="round"/></svg>
         unbork
       </a>
-      <p>The AI-powered check for apps built with AI.</p>
+      <p>Launch help for apps built with AI.</p>
       <p class="social">
         <!-- Placeholder links: replace # with the real profile addresses when the accounts exist. -->
         <a href="#" aria-label="Unbork on X (coming soon)" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.4L5.4 21H2.3l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a>
         <a href="#" aria-label="Unbork on Instagram (coming soon)" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
       </p>
     </div>
-    <nav aria-label="Product"><h2>Product</h2><a href="/#main">Check a site</a><a href="/#check">Free check</a><a href="/#launch">Launch pack</a><a href="/pricing">Pricing</a></nav>
+    <nav aria-label="Product"><h2>Product</h2><a href="/">Check a site</a><a href="/#how">How it works</a><a href="/pricing">Pricing</a></nav>
     <nav aria-label="Fix guides"><h2>Fix guides</h2><a href="/guides/lovable-404-on-refresh">Pages that 404 on refresh</a><a href="/guides/is-my-supabase-key-safe">Is my database key safe?</a><a href="/guides/what-is-row-level-security">Row Level Security</a><a href="/guides/does-my-app-need-a-cookie-banner">Do I need a cookie banner?</a><a href="/guides/add-a-privacy-policy-to-a-lovable-app">Adding a privacy policy</a><a href="/guides/what-are-security-headers">Security headers</a></nav>
-    <nav aria-label="Legal"><h2>Legal</h2><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><a href="/assets/fonts/OFL.txt">Font licences</a></nav>
+    <nav aria-label="Legal"><h2>Legal</h2><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Cancellations</a><a href="/assets/fonts/OFL.txt">Font licences</a></nav>
   </div>
-  <div class="wrap foot-base"><span>&#169; 2026 Unbork</span><span>Not legal advice. Not a security audit.</span></div>
+  <div class="wrap foot-base"><span>&#169; 2026 Unbork</span></div>
 </footer>
 </body>
 </html>

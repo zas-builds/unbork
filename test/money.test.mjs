@@ -1,8 +1,7 @@
-// The pricing and refund pages are promises to a stranger about money, so they
-// are held to stricter rules than ordinary copy: one price, stated the same way
-// everywhere, a refund window that matches the terms, no claim that anything is
-// on sale while it is not, and every competitor figure linked to the page it
-// came from.
+// The pricing and cancellation pages are promises to a stranger about money,
+// so they are held to stricter rules than ordinary copy: the same prices
+// everywhere, payments final and said so in one place, no claim that anything
+// is on sale while it is not, and no competitor talk.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,13 +36,44 @@ test('nothing claims to be on sale while payments are off', () => {
   assert.match(pricing, /<button class="btn" type="button" disabled>/, 'the buy button stays disabled');
 });
 
-test('the refund window is seven days and says so everywhere', () => {
-  assert.match(refunds, /within seven days/);
-  assert.match(pricing, /seven days/);
-  assert.match(refunds, /do not have to give a reason/i);
-  // The terms must point at both money pages rather than describing them.
+test('payments are final, said once on the cancellations page and nowhere in the selling copy', () => {
+  assert.match(refunds, /not refundable/);
+  // A payment that never unlocked is always put right.
+  assert.match(refunds, /return the payment in full/);
+  for (const [name, html] of [['home', home], ['pricing', pricing]]) {
+    assert.doesNotMatch(html, /refund within|full refund|refundable for|no reason needed/i, `${name} still promises a refund`);
+  }
+  assert.doesNotMatch(readFileSync('public/assets/app.js', 'utf8'), /refundable|full refund/i, 'the report still promises a refund');
+  // The terms point at both money pages rather than describing them.
   assert.match(terms, /href="\/pricing"/);
   assert.match(terms, /href="\/refunds"/);
+});
+
+test('three plans, priced the same on every page that shows them', () => {
+  for (const [name, html] of [['home', home], ['pricing', pricing]]) {
+    for (const plan of ['Free check', 'Launch', 'Grow']) assert.ok(html.includes(`<h3>${plan}</h3>`), `${name} is missing the ${plan} plan`);
+    assert.ok(html.includes('&#8377;999<small>per 30 days</small>'), `${name} must show Grow at 999 per 30 days`);
+    assert.match(html, /Does not renew by itself/, `${name} must say Grow does not renew`);
+  }
+  assert.match(terms, /id="plans"/);
+  assert.match(terms, /up to three times/, 'the terms state the pack limit the code enforces');
+});
+
+test('the selling pages name no AI vendor and carry no self-undermining disclaimers', () => {
+  const app = readFileSync('public/assets/app.js', 'utf8');
+  for (const [name, text] of [['home', home], ['pricing', pricing], ['report script', app]]) {
+    assert.doesNotMatch(text, /Claude|Anthropic/, `${name} names the AI vendor`);
+    assert.doesNotMatch(text, /not legal advice|not a security audit/i, `${name} carries a disclaimer that belongs in the terms`);
+  }
+  // AI involvement is still said plainly.
+  assert.match(home, /AI-powered/);
+  assert.match(terms, /AI-powered/);
+});
+
+test('the design uses no gradients outside the score ring', () => {
+  const css = readFileSync('public/assets/site.css', 'utf8');
+  const uses = css.match(/(linear|radial)-gradient\(/g) || [];
+  assert.equal(uses.length, 0, 'a linear or radial gradient crept back in');
 });
 
 test('the public pricing talks about Unbork, not about competitors', () => {
@@ -51,8 +81,7 @@ test('the public pricing talks about Unbork, not about competitors', () => {
     assert.ok(!pricing.includes(name), `pricing still names ${name}`);
     assert.ok(!home.includes(name), `home still names ${name}`);
   }
-  assert.match(pricing, /href="\/refunds"/, 'the refund policy is linked from pricing');
-  assert.match(home, /href="\/refunds"/, 'and from the home page');
+  assert.match(home, /href="\/refunds"/, 'the cancellations page is linked from the footer');
 });
 
 test('nothing is left unfinished except the operator details we are waiting on', () => {

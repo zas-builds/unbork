@@ -416,3 +416,32 @@ test('the terms point at what a paid report covers', () => {
   assert.ok(terms.includes('Razorpay'));
   assert.ok(terms.includes('/privacy#paid'));
 });
+
+test('one payment writes the launch pack at most three times', async () => {
+  const { packsLeft, countPack, MAX_PACKS } = await import('../lib/unlocks.mjs');
+  assert.equal(MAX_PACKS, 3);
+  assert.equal(packsLeft({ ref: 'pay_x' }), 3, 'an old record with no count has all three');
+  assert.equal(packsLeft({ ref: 'pay_x', packs: 2 }), 1);
+  assert.equal(packsLeft({ ref: 'pay_x', packs: 9 }), 0);
+  assert.equal(packsLeft({ ref: 'pay_x', packs: 'junk' }), 3);
+  const saved = {};
+  const store = { setJSON: async (k, v) => { saved[k] = v; } };
+  const found = { store, key: 'k1', record: { ref: 'pay_x', paidAt: 'a', expiresAt: 'b', packs: 1 } };
+  assert.equal(await countPack(found), true);
+  assert.deepEqual(saved.k1, { ref: 'pay_x', paidAt: 'a', expiresAt: 'b', packs: 2 }, 'only the count changes');
+  assert.equal(await countPack(null), false);
+});
+
+test('the pack endpoint checks the limit before spending anything', () => {
+  const src = readFileSync('netlify/functions/pack.mjs', 'utf8');
+  const limit = src.indexOf('packsLeft(found.record) <= 0');
+  const spend = src.indexOf('await writePack(');
+  assert.ok(limit > 0 && spend > 0 && limit < spend, 'the limit must be checked before the AI is called');
+  assert.ok(src.indexOf('await countPack(found)') > spend, 'a pack is counted only after it came back');
+});
+
+test('free checks stop getting an AI verdict past the daily ceiling', () => {
+  const src = readFileSync('netlify/functions/scan.mjs', 'utf8');
+  assert.match(src, /AI_VERDICTS_PER_DAY = 300/);
+  assert.match(src, /today < AI_VERDICTS_PER_DAY/);
+});

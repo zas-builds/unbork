@@ -3,7 +3,7 @@
 // network or a deploy; this file only deals with HTTP.
 
 import { runScan } from '../../lib/scan.mjs';
-import { recordScanQuietly } from '../../lib/counter.mjs';
+import { recordScanQuietly, checksToday } from '../../lib/counter.mjs';
 import { isUnlocked } from '../../lib/unlocks.mjs';
 import { paymentsConfig, paymentsReady, currencyFor, priceFor } from '../../lib/payments.mjs';
 import { previewUnlocked } from '../../lib/preview.mjs';
@@ -15,6 +15,11 @@ export const config = {
   path: '/api/scan',
   rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] },
 };
+
+// Past this many checks in a day, reports still arrive in full but the short
+// written verdict is the plain one, not an AI one. The AI account's own
+// monthly spending limit sits behind this as a hard stop.
+export const AI_VERDICTS_PER_DAY = 300;
 
 const SECURITY = {
   'cache-control': 'no-store',
@@ -90,7 +95,8 @@ export default async function handler(request, context) {
     // The written verdict: a few seconds of Claude, only for a real visitor's
     // report, and never a reason for the report itself to fail.
     const ai = aiConfig();
-    if (report.ok && ai.on && view !== 'summary') {
+    const today = report.ok && ai.on && view !== 'summary' ? await checksToday() : null;
+    if (report.ok && ai.on && view !== 'summary' && today !== null && today < AI_VERDICTS_PER_DAY) {
       const summary = await writeSummary(report, ai).catch(() => null);
       if (summary) report.ai = summary;
     }
