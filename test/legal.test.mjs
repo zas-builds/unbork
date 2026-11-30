@@ -82,7 +82,7 @@ test('every finding the checks can produce has a paid fix written', async () => 
     for (const m of src.matchAll(/\bid:\s*'([a-z0-9-]+)'/g)) ids.add(m[1]);
     for (const m of src.matchAll(/kind:\s*'([a-z0-9-]+)'/g)) ids.add(m[1]);
   }
-  const checkIds = new Set(['deep-links', 'connection', 'keys-in-javascript', 'page-loads', 'settings-filled', 'legal-basics', 'findable', 'email']);
+  const checkIds = new Set(['deep-links', 'connection', 'keys-in-javascript', 'page-loads', 'settings-filled', 'legal-basics', 'findable', 'email', 'exposure', 'certificate', 'links', 'accessibility']);
   const fine = new Set(['supabase-publishable', 'stripe-publishable', 'google-browser-key', 'supabase-anon']);
   for (const id of ids) {
     if (checkIds.has(id) && id !== 'deep-links') continue;
