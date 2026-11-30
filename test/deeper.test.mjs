@@ -59,3 +59,14 @@ test('a certificate close to expiry is amber; a healthy one is fine', () => {
   assert.equal(CERT_CHECK.run({ certUntil: later }).items.length, 0);
   assert.equal(CERT_CHECK.run({}).items.length, 0);
 });
+
+test('a site that turns automated visitors away is never called broken', async () => {
+  const { turnedAway } = await import('../lib/scan.mjs');
+  assert.equal(turnedAway({ status: 403, html: 'Forbidden' }), true);
+  assert.equal(turnedAway({ status: 503, html: '<title>Just a moment...</title>' }), true);
+  assert.equal(turnedAway({ status: 503, html: 'Service Unavailable' }), false, 'a real outage is still reported');
+  assert.equal(turnedAway({ status: 404, html: 'Not found' }), false);
+  const { DEEP_LINK_CHECK } = await import('../lib/checks/deepLinks.mjs');
+  const out = DEEP_LINK_CHECK.run({ probe: { status: 403, body: 'Forbidden' }, html: '<div id="root"></div><script src="/a.js"></script>', assets: [], status: 200 });
+  assert.equal(out.items.length, 0);
+});
