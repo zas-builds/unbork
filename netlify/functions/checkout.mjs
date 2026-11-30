@@ -1,73 +1,62 @@
-// Start a payment for one report. Served at /api/checkout.
+// Start a payment for Launch or Unborked. Served at /api/checkout.
 //
-// Takes the address the person just checked, asks Razorpay for a payment link
-// for it, and hands back the link for the browser to follow. Razorpay is given
-// a one-way hash of the address, never the address.
+// Launch: Razorpay is given a one-way hash of the address, never the
+// address. Unborked: the address and the buyer's email are kept in a pending
+// record (needed to make the plan once the payment lands); Razorpay still
+// only gets the hash. The server sets the amount from the plan name.
 //
-// While payments are switched off (see lib/payments.mjs) this answers 503 with
-// a plain sentence, which is what the live site does today.
+// The owner's preview key can open an Unborked plan without paying, so the
+// dashboard can be tested before payments are switched on.
 
-import { paymentsConfig, paymentsReady, currencyFor, priceFor, createPaymentLink } from '../../lib/payments.mjs';
-import { addressKey, referenceFor } from '../../lib/unlocks.mjs';
+import { paymentsConfig, paymentsReady, planPrice, createPaymentLink } from '../../lib/payments.mjs';
+import { addressKey, referenceFor, canonicalAddress } from '../../lib/unlocks.mjs';
 import { normaliseUrl } from '../../lib/url.mjs';
+import { json, readJson } from '../../lib/http.mjs';
+import { openPlans, savePending, cleanEmail, newPlan, savePlan, tokenFor, addToEmailIndex } from '../../lib/plans.mjs';
+import { previewUnlocked } from '../../lib/preview.mjs';
 
 export const config = {
   path: '/api/checkout',
   rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] },
 };
 
-const SECURITY = {
-  'cache-control': 'no-store',
-  'x-content-type-options': 'nosniff',
-  'referrer-policy': 'no-referrer',
-  'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
-};
-
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
-  status,
-  headers: { 'content-type': 'application/json; charset=utf-8', ...SECURITY },
-});
-
-export default async function handler(request, context) {
+export default async function handler(request) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Use POST.' }, 405);
+  const { body, error } = await readJson(request, 4096);
+  if (error) return error;
 
+  const tier = body.plan === 'unborked' ? 'unborked' : 'launch';
+  const checked = normaliseUrl(typeof body.url === 'string' ? body.url : '');
+  if (checked.error) return json({ ok: false, error: checked.error }, 400);
+  const email = tier === 'unborked' ? cleanEmail(body.email) : null;
+  if (tier === 'unborked' && !email) return json({ ok: false, error: 'Add the email address your sign-in link should go to.' }, 400);
   const settings = paymentsConfig(process.env);
-  if (!paymentsReady(settings)) {
-    return json({ ok: false, error: 'The full report is not on sale yet.' }, 503);
+
+  if (tier === 'unborked' && previewUnlocked(request)) {
+    const store = await openPlans();
+    if (!store) return json({ ok: false, error: 'Plans are not available right now.' }, 503);
+    const { address } = canonicalAddress(checked.url);
+    const made = newPlan({ tier, address: address || checked.url, email, paymentRef: 'preview' });
+    await savePlan(store, made.plan);
+    if (settings.pepper.length >= 32) await addToEmailIndex(store, email, made.plan.id, settings.pepper);
+    return json({ ok: true, dashboard: `/dashboard#k=${tokenFor(made.plan, made.key)}` });
   }
 
-  const type = request.headers.get('content-type') || '';
-  if (!/application\/json/i.test(type)) return json({ ok: false, error: 'Send JSON.' }, 415);
-  const raw = await request.text();
-  if (raw.length > 4096) return json({ ok: false, error: 'That is too long to be a web address.' }, 413);
-  let target = null;
-  try {
-    const body = JSON.parse(raw);
-    target = body && typeof body.url === 'string' ? body.url : null;
-  } catch { target = null; }
+  if (!paymentsReady(settings)) return json({ ok: false, error: 'Paid plans are not on sale yet. Nothing has been charged.' }, 503);
+  const { key, error: keyError } = addressKey(checked.url, settings.pepper);
+  if (keyError) return json({ ok: false, error: 'Paid plans are not on sale yet. Nothing has been charged.' }, 503);
 
-  const checked = normaliseUrl(target || '');
-  if (checked.error) return json({ ok: false, error: checked.error }, 400);
-
-  const { key, error } = addressKey(checked.url, settings.pepper);
-  if (error) return json({ ok: false, error: 'The full report is not on sale yet.' }, 503);
-
-  // The server decides the currency from where the request came from, so the
-  // price cannot be changed by editing what the page sends.
-  const country = context && context.geo && context.geo.country ? context.geo.country.code : '';
-  const price = priceFor(currencyFor(country, settings));
-  if (!price) return json({ ok: false, error: 'We cannot take a payment for that country yet.' }, 503);
+  const price = planPrice(tier);
+  const reference = referenceFor(key);
+  if (tier === 'unborked') {
+    const store = await openPlans();
+    if (!store) return json({ ok: false, error: 'We could not start the payment. Nothing has been charged. Try again in a minute.' }, 503);
+    const { address } = canonicalAddress(checked.url);
+    await savePending(store, reference, { tier, address: address || checked.url, email });
+  }
 
   const origin = new URL(request.url).origin;
-  const link = await createPaymentLink(settings, {
-    amount: price.amount,
-    currency: price.currency,
-    reference: referenceFor(key),
-    callbackUrl: `${origin}/api/unlock`,
-  });
-
-  if (!link.ok) {
-    return json({ ok: false, error: 'We could not start the payment. Nothing has been charged. Please try again in a minute.' }, 502);
-  }
+  const link = await createPaymentLink(settings, { amount: price.amount, currency: price.currency, reference, tier, callbackUrl: `${origin}/api/unlock` });
+  if (!link.ok) return json({ ok: false, error: 'We could not start the payment. Nothing has been charged. Please try again in a minute.' }, 502);
   return json({ ok: true, payUrl: link.payUrl, price: price.label });
 }

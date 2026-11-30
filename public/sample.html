@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sample report: what Unbork gives you at each plan | Unbork</title>
-<meta name="description" content="A full example of an Unbork report for a made-up café app: the free check, the fixes and launch pack in Launch, and the Unborked checklist, guides and AI chat.">
+<title>Sample reports: Launch and Unborked | Unbork</title>
+<meta name="description" content="Two full sample reports for a made-up café app, showing what Launch and Unborked give you.">
 <link rel="canonical" href="https://idyllic-tapioca-a4846d.netlify.app/sample">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:type" content="website">
-<meta property="og:title" content="See a full Unbork report before you pay">
-<meta property="og:description" content="The free check, the Launch fixes and launch pack, and the Unborked checklist, for a made-up café app.">
+<meta property="og:title" content="See what Unbork gives you before you pay">
+<meta property="og:description" content="Two full sample reports for a made-up café app: Launch, and Unborked.">
 <meta property="og:image" content="https://idyllic-tapioca-a4846d.netlify.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <script src="/assets/app.js" defer></script>
 </head>
-<body class="sample" data-sample="yes">
+<body data-page="sample">
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Unbork home">
@@ -24,103 +25,43 @@
       unbork
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="#free">Free check</a>
-      <a href="#pack">Launch</a>
-      <a href="#unborked">Unborked</a>
+      <a href="/#how">How it works</a>
+      <a href="/pricing">Pricing</a>
     </nav>
     <a class="btn" href="/">Check my site free</a>
   </div>
 </header>
-
 <main id="main">
-  <section class="sample-intro">
+  <section class="page-intro">
     <div class="wrap">
-      <h1>A full sample report.</h1>
-      <p class="lede-s">This is what Unbork gives Rota, a made-up shift-planning app for cafés, at each plan. The report is drawn by the same code that draws yours.</p>
-      <ol class="levels">
-        <li><a href="#free"><b>Free check</b><span>The verdict and every problem</span></a></li>
-        <li><a href="#pack"><b>Launch, &#8377;699</b><span>Adds the fixes and the launch pack</span></a></li>
-        <li><a href="#unborked"><b>Unborked, &#8377;1,999</b><span>Adds guides, a self-checking list and chat</span></a></li>
-      </ol>
+      <h1>Sample reports</h1>
+      <p class="lede-s">Two reports for the same made-up app, Rota, a shift planner for cafés: what Launch gives you, and what Unborked adds. Both are drawn by the same code that draws yours.</p>
+      <table class="compare">
+        <thead><tr><th>What you get</th><th>Free</th><th>Launch<span>&#8377;699 once</span></th><th>Unborked<span>&#8377;1,999 for 30 days</span></th></tr></thead>
+        <tbody>
+<tr><th>The check: does it load, is it safe, legal basics, Google, email</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th>How to fix each problem, with a prompt to paste</th><td class="no">No</td><td>Yes</td><td>Yes</td></tr>
+<tr><th>Launch pack: people asking for your app, every post, a 14-day plan</th><td class="no">No</td><td>Once</td><td>Every week</td></tr>
+<tr><th>Ask the AI about your report</th><td class="no">No</td><td>20 questions</td><td>100 questions</td></tr>
+<tr><th>A step-by-step guide for each fix, for how your app is built</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
+<tr><th>A checklist that ticks itself when a fix is confirmed</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
+<tr><th>Weekly check, with an email if something breaks</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
+<tr><th>Unborked status, dated, once every check passes</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
-
-  <div class="sample-band" id="free"><div class="wrap"><p><b>The report.</b> Everything here is free, except the parts marked <span class="pill">Launch</span>, which come with a paid plan.</p></div></div>
-  <section class="report" id="report" aria-live="polite" hidden></section>
-
-  <section class="sec" id="unborked" aria-labelledby="h-unb">
+  <section class="sample-box" aria-label="Sample reports">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="label">Unborked, &#8377;1,999 per 30 days</span>
-        <h2 id="h-unb">Every fix guided, checked and confirmed.</h2>
-        <p>Rota&#8217;s owner works through a checklist built from her report. Each item has a guide written for how her app is built and published. An item only turns green when our re-check confirms the fix, not when she clicks done.</p>
+      <div class="switch" role="tablist" aria-label="Choose a sample">
+        <button type="button" role="tab" data-show="launch" aria-selected="true">Launch report &#183; &#8377;699</button>
+        <button type="button" role="tab" data-show="unborked" aria-selected="false">Unborked &#183; &#8377;1,999</button>
       </div>
-
-      <div class="unb">
-        <div class="unb-main">
-          <div class="progress" role="img" aria-label="3 of 7 done">
-            <div class="progress-top"><b>3 of 7 done</b><span>Unborked when all 7 pass</span></div>
-            <div class="bar-track"><span class="bar-fill w43"></span></div>
-          </div>
-          <ul class="checklist">
-<li class="ck-item is-done"><div class="ck-row"><span class="ck done" aria-label="Done"></span><span class="ck-title">Cancel the exposed OpenAI key and keep the new one on the server</span></div><p class="ck-status">Confirmed by re-check, 30 Nov. The key is no longer in your site&#8217;s code.</p></li>
-<li class="ck-item is-done"><div class="ck-row"><span class="ck done" aria-label="Done"></span><span class="ck-title">A real title and description in Google</span></div><p class="ck-status">Confirmed by re-check, 30 Nov.</p></li>
-<li class="ck-item is-done"><div class="ck-row"><span class="ck done" aria-label="Done"></span><span class="ck-title">Your own share picture and preview</span></div><p class="ck-status">Confirmed by re-check, 30 Nov.</p></li>
-<li class="ck-item"><details open><summary><span class="ck" aria-label="To do"></span><span class="ck-title">Add a privacy policy</span></summary><p class="ck-status">Guide below. About 15 minutes.</p><div class="guide">
-<p class="guide-for">For your setup: <strong>built with Lovable, published on Netlify</strong></p>
-<ol>
-<li><strong>List what you collect.</strong> Rota asks for a name and email at sign-up and stores staff shifts. Write those down; the policy has to name them.</li>
-<li><strong>Paste the prompt below into Lovable.</strong> It adds a /privacy page using placeholders for anything it does not know, so nothing is invented.</li>
-<li><strong>Fill in the placeholders.</strong> Your business name, a contact email, and how long you keep data after someone leaves.</li>
-<li><strong>Link it in the footer of every page,</strong> and next to the sign-up button.</li>
-<li><strong>Publish,</strong> then press Re-check.</li>
-</ol>
-<pre class="prompt"><code>Add a Privacy Policy page at /privacy and link it in the footer of every page and next to the sign-up button. Say who runs the app, what we collect (name, email, shift data), why, who it is shared with, how long we keep it and how to ask for it to be deleted. Use placeholders like [BUSINESS NAME] for anything you do not know and list them for me at the end.</code></pre>
-<p class="guide-check"><strong>How we confirm it:</strong> the re-check looks for a link to your privacy policy on your home page and checks the page loads.</p>
-<p><span class="fake-btn">Re-check now</span></p>
-</div></details></li>
-<li class="ck-item"><details><summary><span class="ck" aria-label="To do"></span><span class="ck-title">Add three security settings</span></summary><p class="ck-status">Guide ready. About 5 minutes.</p><div class="guide">
-<p class="guide-for">For your setup: <strong>published on Netlify</strong></p>
-<ol>
-<li><strong>Ask Lovable to add a file</strong> called <code>_headers</code> in your public folder, containing exactly the four lines below.</li>
-<li><strong>Publish,</strong> then press Re-check.</li>
-</ol>
-<pre class="prompt"><code>/*
-  Strict-Transport-Security: max-age=31536000
-  X-Frame-Options: DENY
-  X-Content-Type-Options: nosniff</code></pre>
-<p class="guide-check"><strong>How we confirm it:</strong> the re-check reads the headers your host sends with your home page.</p>
-</div></details></li>
-<li class="ck-item"><details><summary><span class="ck" aria-label="To do"></span><span class="ck-title">Make your pages readable by AI search</span></summary><p class="ck-status">Guide ready.</p><div class="guide"><p class="guide-for">For your setup: <strong>a single-page app on Netlify</strong></p><p>Step-by-step guide to pre-rendering your public pages, so AI search tools can read them.</p></div></details></li>
-<li class="ck-item"><details><summary><span class="ck" aria-label="To do"></span><span class="ck-title">Sitemap, favicon and language tag</span></summary><p class="ck-status">Guide ready. About 10 minutes.</p><div class="guide"><p class="guide-for">For your setup: <strong>built with Lovable</strong></p><p>Step-by-step guide to adding a sitemap, a favicon and a language tag, with one prompt for each.</p></div></details></li>
-          </ul>
-          <div class="unb-status">
-            <p class="label">When every item passes</p>
-            <p class="unb-badge"><span class="ck done" aria-hidden="true"></span><b>Unborked</b><span>rota-cafe.com passed every Unbork check on [date]</span></p>
-            <p class="muted">A dated report she can share with customers, investors or a co-founder.</p>
-          </div>
-        </div>
-
-        <aside class="chat" aria-label="Example chat">
-          <div class="chat-head"><b>Ask about your report</b><span>62 messages left</span></div>
-          <div class="msg me">Do I really need a privacy policy if I only collect emails?</div>
-          <div class="msg ai">Yes. An email address is personal data. If anyone in the UK or EU signs up, GDPR Article 13 expects you to say who you are, why you collect it and how long you keep it. The official text is linked in your report. Step 2 of your privacy guide gives you a prompt that writes the page for Rota.</div>
-          <div class="msg me">How do I know the key fix really worked?</div>
-          <div class="msg ai">Your re-check on 30 Nov no longer found the key anywhere in your site&#8217;s code, so that item is ticked. Also open your OpenAI dashboard and make sure the old key is gone from the list, so nobody who copied it can still use it.</div>
-          <div class="chat-input"><span>Ask anything about your site&#8230;</span><span class="fake-btn">Send</span></div>
-        </aside>
-      </div>
-
-      <div class="also-grid">
-        <div><b>Weekly re-check</b><p>Every week we check Rota again and email her only if something breaks.</p></div>
-        <div><b>New people every week</b><p>A fresh search for people asking for an app like Rota, with replies drafted.</p></div>
-        <div><b>Fresh posts monthly</b><p>A new set of launch posts each month, so she always has something to share.</p></div>
-      </div>
-
-      <p class="eg-note">Rota and its owner are made up. The findings, fixes and guides show what Unbork produces for a real app like it.</p>
+      <p class="sample-note">Rota and its owner are made up. The findings, fixes and guides are what Unbork produces for an app like it.</p>
+      <div id="sample-launch"><p class="muted">Loading the sample&#8230;</p></div>
+      <div id="sample-unborked" hidden></div>
     </div>
   </section>
-
   <section class="end" aria-labelledby="h-end">
     <div class="wrap">
       <h2 id="h-end">See your own report. It&#8217;s free.</h2>
@@ -129,7 +70,6 @@
     </div>
   </section>
 </main>
-
 <footer class="foot">
   <div class="wrap">
     <div class="foot-brand">

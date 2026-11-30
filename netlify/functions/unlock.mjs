@@ -11,6 +11,8 @@
 
 import { paymentsConfig, paymentsReady, verifyLinkCallback } from '../../lib/payments.mjs';
 import { openStore, grant } from '../../lib/unlocks.mjs';
+import { openPlans, planFromPayment } from '../../lib/plans.mjs';
+import { mailConfig, sendMail, signInEmail } from '../../lib/mailer.mjs';
 
 export const config = {
   path: '/api/unlock',
@@ -44,5 +46,17 @@ export default async function handler(request) {
     // payer is told to try the check again rather than told it failed.
     return back(origin, 'late');
   }
+  // An Unborked payment becomes a plan, and the payer goes straight to it.
+  // The sign-in key travels after the # so it never reaches a server log.
+  try {
+    const plans = await openPlans();
+    const made = plans ? await planFromPayment(plans, { reference: params.razorpay_payment_link_reference_id, paymentId: checked.ref, secret: settings.pepper }) : null;
+    if (made && made.token) {
+      const link = `${origin}/dashboard#k=${made.token}`;
+      const mail = mailConfig();
+      if (mail.on && made.plan.email) await sendMail(mail, { to: made.plan.email, ...signInEmail(link, made.plan.address) });
+      return new Response(null, { status: 303, headers: { location: `${origin}/dashboard?new=1#k=${made.token}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+    }
+  } catch { /* the webhook makes the plan instead; the payer can sign in by email */ }
   return back(origin, 'yes');
 }

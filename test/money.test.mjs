@@ -116,7 +116,10 @@ test('every report opens with a verdict, even when the AI is off', () => {
 test('the sample report is real report data, labelled as an example', () => {
   const sample = readFileSync('public/sample.html', 'utf8');
   const data = JSON.parse(readFileSync('public/assets/sample-report.json', 'utf8'));
-  assert.match(sample, /data-sample="yes"/);
+  assert.match(sample, /data-page="sample"/);
+  const plan = JSON.parse(readFileSync('public/assets/sample-plan.json', 'utf8'));
+  assert.ok(plan.checklist.every((c) => c.guide && c.guide.steps.length), 'every sample checklist item has a real guide');
+  assert.equal(plan.keyHash, undefined);
   assert.match(sample, /made up/i, 'the sample page must say the app is made up');
   assert.equal(data.sample, true);
   assert.ok(data.items.length >= 3 && data.items.every((i) => i.headline && i.plain), 'findings come from the real checks');

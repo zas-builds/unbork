@@ -10,10 +10,18 @@ import checkout from '../netlify/functions/checkout.mjs';
 import unlock from '../netlify/functions/unlock.mjs';
 import webhook from '../netlify/functions/razorpay-webhook.mjs';
 import pack from '../netlify/functions/pack.mjs';
+import planFn from '../netlify/functions/plan.mjs';
+import chatFn from '../netlify/functions/chat.mjs';
+import signinFn from '../netlify/functions/signin.mjs';
+import { memStores } from '../lib/memstore.mjs';
+import { openPlans, newPlan, savePlan, tokenFor } from '../lib/plans.mjs';
+
+globalThis.__unborkMemStore = memStores();
+process.env.UNBORK_DEV_LOCAL = '1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.png': 'image/png' };
-const ROUTES = { '/': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/pricing': 'pricing.html', '/sample': 'sample.html', '/refunds': 'refunds.html' };
+const ROUTES = { '/': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/pricing': 'pricing.html', '/sample': 'sample.html', '/dashboard': 'dashboard.html', '/signin': 'signin.html', '/refunds': 'refunds.html' };
 // Guides are served without the .html, the same as netlify.toml does.
 for (const slug of ['lovable-404-on-refresh', 'is-my-supabase-key-safe', 'does-my-app-need-a-cookie-banner', 'add-a-privacy-policy-to-a-lovable-app', 'what-is-row-level-security', 'what-are-security-headers']) {
   ROUTES[`/guides/${slug}`] = `guides/${slug}.html`;
@@ -23,7 +31,14 @@ const port = Number(process.argv[2] || 8787);
 // The payment endpoints are the real Netlify functions, so what happens here
 // is what happens in production. With no Razorpay settings in the environment
 // they answer "not on sale yet", which is the live site's behaviour today.
-const FUNCTIONS = { '/api/checkout': checkout, '/api/unlock': unlock, '/api/razorpay/webhook': webhook, '/api/pack': pack };
+const FUNCTIONS = { '/api/checkout': checkout, '/api/unlock': unlock, '/api/razorpay/webhook': webhook, '/api/pack': pack, '/api/plan': planFn, '/api/chat': chatFn, '/api/signin': signinFn };
+
+// SEED=<address> opens a test plan for that address and prints its link.
+if (process.env.SEED) {
+  const made = newPlan({ address: process.env.SEED, email: 'owner@example.com', paymentRef: 'dev' });
+  await savePlan(await openPlans(), made.plan);
+  console.log(`test plan: /dashboard#k=${tokenFor(made.plan, made.key)}`);
+}
 
 async function runFunction(handler, req, res, origin) {
   let body = null;

@@ -11,6 +11,7 @@
 
 import { paymentsConfig, paymentsReady, verifyWebhook, unlockFromWebhook } from '../../lib/payments.mjs';
 import { openStore, grant } from '../../lib/unlocks.mjs';
+import { openPlans, planFromPayment } from '../../lib/plans.mjs';
 
 export const config = {
   path: '/api/razorpay/webhook',
@@ -46,6 +47,10 @@ export default async function handler(request) {
     const store = await openStore();
     if (!store) return reply(500);
     await grant(store, found.key, found.ref);
+    if (found.tier === 'unborked') {
+      const plans = await openPlans();
+      if (plans) await planFromPayment(plans, { reference: found.reference, paymentId: found.ref, secret: settings.pepper, mintToken: false });
+    }
   } catch {
     return reply(500);
   }
