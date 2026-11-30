@@ -11,8 +11,9 @@ prompt per problem and an AI-written launch pack, including recent public
 threads where people ask for what the app does (Anthropic web search, limited
 to Reddit, Hacker News and Indie Hackers; a thread is kept only if its address
 came back from the search). Plans, in rupees for everyone: Free; Launch Rs 699
-once per site; Grow Rs 999 per 30 days, no auto-renewal (Grow is not built
-yet). Payments are final; a payment that fails to unlock is unlocked or
+once per site; Unborked Rs 1,999 per 30 days, no auto-renewal (guides, self-checking
+checklist, chat, weekly checks; being built, not on sale). /sample shows a
+fixed example report drawn by the real renderer (public/assets/sample-report.json). Payments are final; a payment that fails to unlock is unlocked or
 returned.
 
 Cost limits: one payment writes the launch pack at most MAX_PACKS (3) times

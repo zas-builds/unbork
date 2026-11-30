@@ -27,11 +27,14 @@
 
   // Header border once the page scrolls.
   const top = $('#top');
-  const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 8);
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  if (top) {
+    const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+  const SAMPLE = document.body.dataset.sample === 'yes';
 
   const form = $('#scan-form'), input = $('#url'), go = $('#go'), err = $('#formerr'), out = $('#report');
-  document.querySelectorAll('[data-focus-bar]').forEach((a) => a.addEventListener('click', (e) => {
+  if (input) document.querySelectorAll('[data-focus-bar]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     setTimeout(() => input.focus({ preventScroll: true }), 250);
@@ -59,7 +62,7 @@
 
   const params = new URLSearchParams(location.search);
   const paid = params.get('paid');
-  if (paid && PAID_NOTE[paid]) {
+  if (form && paid && PAID_NOTE[paid]) {
     const note = h('div', { class: `paid-note ${paid === 'yes' || paid === 'late' ? 'good' : 'plainly'}`, role: 'status' },
       h('p', { text: PAID_NOTE[paid] }),
       paid === 'bad' ? h('p', {}, h('a', { href: '/refunds#contact', text: 'Contact us' })) : null);
@@ -70,9 +73,9 @@
   // A link like /?url=myapp.lovable.app runs the check straight away. Coming
   // back from a payment does the same thing with the address this tab kept.
   const fromLink = params.get('url') || (paid === 'yes' || paid === 'late' ? remembered() : '');
-  if (fromLink) { input.value = fromLink.slice(0, 2048); setTimeout(() => form.requestSubmit(), 50); }
+  if (form && fromLink) { input.value = fromLink.slice(0, 2048); setTimeout(() => form.requestSubmit(), 50); }
 
-  form.addEventListener('submit', async (e) => {
+  if (form) form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const url = input.value.trim();
     err.hidden = true;
@@ -198,7 +201,8 @@
         h('ul', { class: 'where' }, where.map((w) => h('li', { text: w })), keys.map((k) => h('li', { text: `Key starts ${k}` })))));
     }
     const card = h('article', { class: 'finding' }, body);
-    if (i.fix) card.append(fix(i.fix));
+    if (i.fix && SAMPLE) card.append(h('details', { class: 'fix-fold' }, h('summary', {}, h('span', { class: 'pill', text: 'Launch' }), ' See the fix and the prompt'), fix(i.fix)));
+    else if (i.fix) card.append(fix(i.fix));
     else if (i.fixReady && i.level !== 'info') card.append(ghost());
     return card;
   }
@@ -242,6 +246,7 @@
   // never decides this for itself; it says what the server told it.
   function unlockBlock(r) {
     const full = r.full || {};
+    if (full.sample) return null;
     if (full.unlocked) {
       return h('div', { class: 'unlock paid' },
         h('div', {}, h('h3', { text: 'Your full report is unlocked.' }),
@@ -282,12 +287,12 @@
     const out = h('div', { class: 'pack-out' });
     const sec = (title, ...kids) => { const k = kids.flat().filter(Boolean); if (k.length) out.append(h('section', {}, h('h4', { text: title }), k)); };
     const people = p.people || {};
-    const leads = Array.isArray(people.leads) ? people.leads.filter((l) => l && /^https:\/\//.test(l.url || '')) : [];
+    const leads = Array.isArray(people.leads) ? people.leads.filter((l) => l && (/^https:\/\//.test(l.url || '') || (SAMPLE && l.example))) : [];
     if (leads.length) {
       sec(`People asking for this (${leads.length})`,
         h('p', { class: 'muted', text: 'Recent public threads where someone asks for what your app does, found by live search. Open each one before you reply, answer their question first, and post as yourself.' }),
         leads.map((l) => h('div', { class: 'lead' },
-          h('p', { class: 'lead-where' }, h('strong', { text: l.where || 'Thread' }), ' · ', h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer nofollow', text: 'Open the thread' })),
+          h('p', { class: 'lead-where' }, h('strong', { text: l.where || 'Thread' }), ' · ', l.example ? h('span', { class: 'muted', text: 'In your pack, a link to the real thread' }) : h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer nofollow', text: 'Open the thread' })),
           h('p', { text: l.asks || '' }),
           l.fit ? h('p', { class: 'muted', text: `Why it fits: ${l.fit}` }) : null,
           copyable('A reply to start from', l.reply))));
@@ -318,6 +323,14 @@
     return out;
   }
   function packBlock(r) {
+    if (r.samplePack) {
+      const all = packOutput(r.samplePack);
+      const parts = [...all.children];
+      const rest = h('details', { class: 'pack-more' }, h('summary', { text: 'See the rest of the pack: positioning, Google and share copy, where to launch, posts and the 14-day plan' }), h('div', { class: 'pack-out' }, parts.slice(2)));
+      all.replaceChildren(...parts.slice(0, 2), rest);
+      return h('div', { class: 'pack', id: 'pack' }, h('p', { class: 'ai-label', text: 'Launch pack, written by AI for this app' }),
+        h('h3', { text: 'Now let’s get it in front of people.' }), all);
+    }
     if (!r.full || !r.full.packReady) return null;
     const box = h('div', { class: 'pack', id: 'pack' });
     const about = h('textarea', { name: 'about', required: true, maxlength: '400', placeholder: 'A shift-planning app for small cafés. Staff swap shifts on their phone and the owner approves.' });
@@ -363,8 +376,8 @@
     const areas = Array.isArray(r.areas) ? r.areas : [];
     const clear = areas.filter((a) => a.status === 'green').length;
     const pct = areas.length ? Math.round((clear / areas.length) * 5) * 20 : 0;
-    const again = h('button', { class: 'btn ghost', type: 'button', text: 'Check another site' });
-    again.addEventListener('click', () => { input.value = ''; input.focus(); window.scrollTo({ top: 0 }); });
+    const again = SAMPLE ? h('a', { class: 'btn ghost', href: '/', text: 'Check your own site' }) : h('button', { class: 'btn ghost', type: 'button', text: 'Check another site' });
+    if (!SAMPLE) again.addEventListener('click', () => { input.value = ''; input.focus(); window.scrollTo({ top: 0 }); });
     const save = h('button', { class: 'btn ghost', type: 'button', text: 'Save as PDF' });
     save.addEventListener('click', () => window.print());
 
@@ -390,7 +403,17 @@
       unlockBlock(r),
       packBlock(r)));
     out.hidden = false;
+    if (SAMPLE) return;
     out.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
     $('#report-title').focus({ preventScroll: true });
+  }
+
+  // The sample page draws a fixed example report with this same code, so what
+  // people see there is exactly what a real report looks like.
+  if (SAMPLE && out) {
+    fetch('/assets/sample-report.json').then((res) => res.json()).then(render).catch(() => {
+      out.replaceChildren(h('div', { class: 'wrap' }, h('p', { text: 'The sample report did not load. Refresh the page to try again.' })));
+      out.hidden = false;
+    });
   }
 })();

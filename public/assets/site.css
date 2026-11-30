@@ -367,3 +367,83 @@ code { font-family: var(--mono); }
   .finding, .areas li { break-inside: avoid; }
 }
 .r-title:focus { outline: none; }
+
+/* =====================================================================
+   Sample report page and the Unborked checklist, guides and chat.
+   ===================================================================== */
+.narrow { max-width: 760px; }
+.sample-intro { padding: clamp(48px, 8vw, 96px) 0 clamp(32px, 5vw, 48px); }
+.sample-intro h1 { font-size: clamp(36px, 5.4vw, 56px); letter-spacing: -0.04em; }
+.lede-s { margin: 16px 0 0; font-size: 19px; color: var(--body); max-width: 36em; }
+.levels { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.levels a { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; }
+.levels a:hover { border-color: var(--ink); }
+.levels span { font-size: 14.5px; color: var(--muted); }
+@media (max-width: 760px) { .levels { grid-template-columns: 1fr; } }
+.sample-band { background: var(--soft); border-top: 1px solid var(--line); padding: 20px 0 0; }
+.sample-band p { margin: 0; font-size: 15.5px; color: var(--body); }
+.sample .report { border-top: 0; padding-top: 24px; }
+.pill { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--ink); color: #fff; vertical-align: 1px; }
+.fix-fold { border-top: 1px solid var(--line); margin: 0 !important; }
+.fix-fold > summary { padding: 14px 22px; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink) !important; background: #fafaf9; }
+.fix-fold > summary .pill { margin-right: 6px; }
+.fix-fold[open] > summary { border-bottom: 1px solid var(--line); }
+.fix-fold .fix { border-top: 0; }
+.sample .pack { position: relative; }
+.sample .pack::before { content: "Launch"; position: absolute; top: 18px; right: 18px; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--ink); color: #fff; }
+
+.unb { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .unb { grid-template-columns: 1fr; } }
+.progress { border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; background: #fff; }
+.progress-top { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.progress-top span { color: var(--muted); }
+.bar-track { margin-top: 10px; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--fine); border-radius: 99px; }
+.bar-fill.w43 { width: 43%; }
+.checklist { list-style: none; padding: 0; margin: 12px 0 0; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.ck-item { padding: 14px 18px; }
+.ck-item + .ck-item { border-top: 1px solid var(--line); }
+.ck-item summary { list-style: none; cursor: pointer; display: flex; gap: 12px; align-items: center; }
+.ck-item summary::-webkit-details-marker { display: none; }
+.ck-row { display: flex; gap: 12px; align-items: center; }
+.ck { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-2); position: relative; display: inline-block; }
+.ck.done { background: var(--fine); border-color: var(--fine); }
+.ck.done::after { content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); }
+.ck-title { font-weight: 500; }
+.is-done .ck-title { color: var(--muted); }
+.ck-status { margin: 4px 0 0 32px; font-size: 14px; color: var(--muted); }
+.is-done .ck-status { color: var(--fine); }
+.guide { margin: 14px 0 4px 32px; padding: 16px 18px; border-radius: 12px; background: var(--soft); font-size: 15px; }
+.guide ol { margin: 8px 0 14px; padding-left: 20px; }
+.guide li { margin: 8px 0; color: var(--body); }
+.guide-for { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.guide-for strong { color: var(--ink); font-weight: 600; }
+.guide .prompt { margin: 0 0 12px; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.guide .prompt code { font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: #2b313a; }
+.guide code { font-size: 0.92em; }
+.guide-check { font-size: 14.5px; color: var(--body); }
+.unb-status { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; background: #fff; }
+.unb-status .label { margin-bottom: 8px; }
+.unb-badge { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; font-size: 15px; }
+.unb-badge b { font-size: 17px; }
+.unb-badge span:last-child { color: var(--body); }
+.unb-status .muted { margin: 0; font-size: 14.5px; }
+
+.chat { border: 1px solid var(--line); border-radius: var(--r); background: #fff; padding: 16px; display: grid; gap: 10px; position: sticky; top: 84px; }
+@media (max-width: 900px) { .chat { position: static; } }
+.chat-head { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.chat-head span { font-size: 13.5px; color: var(--muted); }
+.msg { padding: 10px 12px; border-radius: 12px; font-size: 14.5px; line-height: 1.55; max-width: 92%; }
+.msg.me { justify-self: end; background: var(--ink); color: #fff; border-bottom-right-radius: 4px; }
+.msg.ai { justify-self: start; background: var(--soft); color: var(--body); border-bottom-left-radius: 4px; }
+.chat-input { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; padding: 8px 8px 8px 12px; border: 1px solid var(--line-2); border-radius: 10px; font-size: 14.5px; color: var(--muted); }
+.also-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.also-grid > div { border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; background: #fff; }
+.also-grid p { margin: 6px 0 0; font-size: 15px; color: var(--body); }
+@media (max-width: 760px) { .also-grid { grid-template-columns: 1fr; } }
+.end .plans-note { margin-top: 18px; }
+.fix-eg { margin: 6px 0 0; padding-left: 20px; font-size: 14.5px; color: var(--body); }
+.fix-eg li { margin: 4px 0; }
+.eg-note a { color: var(--ink); }
+.pack-more { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+.pack-more > summary { cursor: pointer; font-weight: 500; }

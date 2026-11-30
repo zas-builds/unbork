@@ -13,7 +13,7 @@ import pack from '../netlify/functions/pack.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.png': 'image/png' };
-const ROUTES = { '/': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/pricing': 'pricing.html', '/refunds': 'refunds.html' };
+const ROUTES = { '/': 'index.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/pricing': 'pricing.html', '/sample': 'sample.html', '/refunds': 'refunds.html' };
 // Guides are served without the .html, the same as netlify.toml does.
 for (const slug of ['lovable-404-on-refresh', 'is-my-supabase-key-safe', 'does-my-app-need-a-cookie-banner', 'add-a-privacy-policy-to-a-lovable-app', 'what-is-row-level-security', 'what-are-security-headers']) {
   ROUTES[`/guides/${slug}`] = `guides/${slug}.html`;

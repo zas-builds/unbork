@@ -4,7 +4,8 @@
 
 ## Pages
 - [Check a site](https://idyllic-tapioca-a4846d.netlify.app/): the free check, with a worked example of check, fix and launch.
-- [Pricing](https://idyllic-tapioca-a4846d.netlify.app/pricing): three plans in rupees, the same for everyone. Free check. Launch, 699 rupees once per site: every fix and the launch pack. Grow, 999 rupees per 30 days, no auto-renewal: Launch plus a weekly check with alerts, a weekly search for people asking for the app, and fresh posts each month. Paid plans not on sale yet.
+- [Pricing](https://idyllic-tapioca-a4846d.netlify.app/pricing): three plans in rupees, the same for everyone. Free check. Launch, 699 rupees once per site: every fix and the launch pack. Unborked, 1,999 rupees per 30 days, no auto-renewal: Launch plus a step-by-step guide for every problem written for how the app is built and hosted, a checklist that ticks itself when each fix is confirmed by a re-check, AI chat about the report, weekly checks with alerts and a weekly search for people asking for the app. Paid plans not on sale yet.
+- [Sample report](https://idyllic-tapioca-a4846d.netlify.app/sample): a full example report for a made-up café app, showing what each plan adds.
 - [Terms](https://idyllic-tapioca-a4846d.netlify.app/terms)
 - [Privacy](https://idyllic-tapioca-a4846d.netlify.app/privacy)
 

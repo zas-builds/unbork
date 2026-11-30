@@ -51,12 +51,14 @@ test('payments are final, said once on the cancellations page and nowhere in the
 
 test('three plans, priced the same on every page that shows them', () => {
   for (const [name, html] of [['home', home], ['pricing', pricing]]) {
-    for (const plan of ['Free check', 'Launch', 'Grow']) assert.ok(html.includes(`<h3>${plan}</h3>`), `${name} is missing the ${plan} plan`);
-    assert.ok(html.includes('&#8377;999<small>per 30 days</small>'), `${name} must show Grow at 999 per 30 days`);
-    assert.match(html, /Does not renew by itself/, `${name} must say Grow does not renew`);
+    for (const plan of ['Free check', 'Launch', 'Unborked']) assert.ok(html.includes(`<h3>${plan}</h3>`), `${name} is missing the ${plan} plan`);
+    assert.ok(html.includes('&#8377;1,999<small>per 30 days</small>'), `${name} must show Unborked at 1,999 per 30 days`);
+    assert.match(html, /Does not renew by itself/, `${name} must say Unborked does not renew`);
+    assert.ok(!html.includes('Grow'), `${name} still names the old Grow plan`);
   }
   assert.match(terms, /id="plans"/);
   assert.match(terms, /up to three times/, 'the terms state the pack limit the code enforces');
+  assert.match(terms, /not a security certification/, 'Unborked status is never sold as a certificate');
 });
 
 test('the selling pages name no AI vendor and carry no self-undermining disclaimers', () => {
@@ -109,4 +111,17 @@ test('every report opens with a verdict, even when the AI is off', () => {
   assert.match(app, /r\.ai && r\.ai\.text \? r\.ai\.text : plainVerdict\(r\)/);
   // And it is labelled as AI only when it was written by AI.
   assert.match(app, /'Verdict, written by AI for this site'/);
+});
+
+test('the sample report is real report data, labelled as an example', () => {
+  const sample = readFileSync('public/sample.html', 'utf8');
+  const data = JSON.parse(readFileSync('public/assets/sample-report.json', 'utf8'));
+  assert.match(sample, /data-sample="yes"/);
+  assert.match(sample, /made up/i, 'the sample page must say the app is made up');
+  assert.equal(data.sample, true);
+  assert.ok(data.items.length >= 3 && data.items.every((i) => i.headline && i.plain), 'findings come from the real checks');
+  assert.ok(data.items.some((i) => i.fix && i.fix.prompt), 'the paid fixes are shown');
+  // Sample leads never link to a thread that does not exist.
+  for (const l of data.samplePack.people.leads) assert.ok(l.example && !l.url, 'a sample lead carries a made-up link');
+  assert.doesNotMatch(JSON.stringify(data), /127\.0\.0\.1|localhost/, 'the sample leaks the test address');
 });
