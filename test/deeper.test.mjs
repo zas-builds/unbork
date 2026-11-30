@@ -70,3 +70,13 @@ test('a site that turns automated visitors away is never called broken', async (
   const out = DEEP_LINK_CHECK.run({ probe: { status: 403, body: 'Forbidden' }, html: '<div id="root"></div><script src="/a.js"></script>', assets: [], status: 200 });
   assert.equal(out.items.length, 0);
 });
+
+test('a server-rendered app with its own not-found page is not called broken', async () => {
+  const { DEEP_LINK_CHECK } = await import('../lib/checks/deepLinks.mjs');
+  const home = '<html><head><link rel="stylesheet" href="/assets/root-a1b2c3d4.css"></head><body><div id="root"></div><script type="module">import("/assets/entry-9f8e7d6c.js")</script></body></html>';
+  const own404 = '<html><head><link rel="stylesheet" href="/assets/root-a1b2c3d4.css"></head><body><h1>Not found</h1></body></html>';
+  const generic404 = '<html><body><h1>Page not found</h1><p>Looks like you followed a broken link.</p></body></html>';
+  const site = { html: home, assets: [], inline: ['import("/assets/entry-9f8e7d6c.js")'], status: 200 };
+  assert.equal(DEEP_LINK_CHECK.run({ ...site, probe: { status: 404, body: own404, url: 'https://a.example/x' } }).items.length, 0);
+  assert.equal(DEEP_LINK_CHECK.run({ ...site, probe: { status: 404, body: generic404, url: 'https://a.example/x' } }).items[0].id, 'deep-links');
+});
