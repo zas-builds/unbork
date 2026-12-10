@@ -1,15 +1,12 @@
 // Chat about a report, for paying customers. Served at /api/chat.
 //
 // Unborked: the plan's own report, checklist and saved chat are the context,
-// 100 messages per plan. Launch: the paid address's findings sent by the
-// page, 20 messages per payment, nothing stored but the count. The limit is
-// checked before the AI is called, and a message is only counted once an
-// answer comes back.
+// 50 messages per plan. The owner's preview key can also chat about a free
+// report, for testing. The limit is checked before the AI is called, and a
+// message is only counted once an answer comes back.
 
 import { json, readJson, planToken } from '../../lib/http.mjs';
 import { openPlans, planFromToken, planView, chatLeft, addChat, savePlan, isActive } from '../../lib/plans.mjs';
-import { unlockRecord, chatsLeft, countChat } from '../../lib/unlocks.mjs';
-import { paymentsConfig, paymentsReady } from '../../lib/payments.mjs';
 import { previewUnlocked } from '../../lib/preview.mjs';
 import { normaliseUrl } from '../../lib/url.mjs';
 import { aiConfig, chatContext, writeChat } from '../../lib/ai.mjs';
@@ -45,19 +42,16 @@ export default async function handler(request) {
     return json({ ok: true, answer, left: chatLeft(plan), plan: planView(plan) });
   }
 
-  // Launch: tied to the paid address.
+  // Owner preview only: chat about a report the page sends. (Launch, which
+  // paid per address, was withdrawn on 10 Dec.)
   const { url, error: bad } = normaliseUrl(str(body.url, 2048));
   if (bad) return json({ ok: false, error: bad }, 400);
   const owner = previewUnlocked(request);
-  const settings = paymentsConfig(process.env);
-  const found = !owner && paymentsReady(settings) ? await unlockRecord(url, settings.pepper) : null;
-  if (!found && !owner) return json({ ok: false, error: 'Chat comes with a paid plan for this address.' }, 402);
-  if (found && chatsLeft(found.record) <= 0) return json({ ok: false, error: 'You have used the 20 chat messages that come with Launch.' }, 429);
+  if (!owner) return json({ ok: false, error: 'Chat comes with Unborked. Open your plan to ask about your report.' }, 402);
   const findings = Array.isArray(body.findings) ? body.findings.slice(0, 25).map((f) => ({ area: str(f && f.area, 12), level: str(f && f.level, 6), headline: str(f && f.headline, 160), plain: str(f && f.plain, 400) })) : [];
   const history = Array.isArray(body.history) ? body.history.slice(-8).map((m) => ({ role: m && m.role === 'assistant' ? 'assistant' : 'user', text: str(m && m.text, 1500) })) : [];
   const context = chatContext({ site: url, report: { items: findings } });
   const answer = await writeChat({ context, history, question }, ai).catch(() => null);
   if (!answer) return json({ ok: false, error: 'No answer came back just now. This message was not counted. Try again.' }, 502);
-  if (found) await countChat(found);
-  return json({ ok: true, answer, left: found ? Math.max(0, chatsLeft(found.record) - 1) : null });
+  return json({ ok: true, answer, left: null });
 }

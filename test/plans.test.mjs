@@ -95,12 +95,14 @@ test('an old plan stops opening 30 days after it ends', async () => {
 });
 
 test('the webhook accepts each plan price and nothing else', () => {
-  const body = (amount) => ({ event: 'payment_link.paid', payload: { payment_link: { entity: { reference_id: 'a'.repeat(32), status: 'paid', currency: 'INR', amount, amount_paid: amount } }, payment: { entity: { id: 'pay_ABCDEFGH12' } } } });
-  assert.equal(unlockFromWebhook(body(69900)).tier, 'launch');
-  assert.equal(unlockFromWebhook(body(199900)).tier, 'unborked');
+  const body = (amount, currency = 'USD') => ({ event: 'payment_link.paid', payload: { payment_link: { entity: { reference_id: 'a'.repeat(32), status: 'paid', currency, amount, amount_paid: amount } }, payment: { entity: { id: 'pay_ABCDEFGH12' } } } });
+  assert.equal(unlockFromWebhook(body(899)).tier, 'unborked');
+  assert.equal(unlockFromWebhook(body(69900, 'INR')).why, 'wrong-amount', 'the withdrawn Launch price buys nothing');
+  assert.equal(unlockFromWebhook(body(899, 'INR')).why, 'wrong-amount', 'rupees are not dollars');
   assert.equal(unlockFromWebhook(body(100)).why, 'wrong-amount');
-  assert.equal(planPrice('unborked').amount, 199900);
-  assert.match(linkBody({ amount: 199900, currency: 'INR', reference: 'r', callbackUrl: 'https://x', tier: 'unborked' }).description, /Unborked/);
+  assert.equal(planPrice('unborked').amount, 899);
+  assert.equal(planPrice('launch'), null);
+  assert.match(linkBody({ amount: 899, currency: 'USD', reference: 'r', callbackUrl: 'https://x', tier: 'unborked' }).description, /Unborked/);
 });
 
 test('the host and builder are read from evidence, never guessed', () => {

@@ -15,16 +15,17 @@ const toml = readFileSync('netlify.toml', 'utf8');
 
 // The decided price, in one place. Changing it here should break every page
 // that disagrees, which is the point.
-const INR = '&#8377;699';
+const PRICE = '$8.99';
 
-test('every page states the same price', () => {
-  for (const [name, html] of [['pricing', pricing], ['home', home], ['refunds', refunds]]) {
-    assert.ok(html.includes(INR), `${name} must show the price`);
-    assert.doesNotMatch(html, /\$\d+ (if|outside|elsewhere)|\$19\b/, `${name} still shows a separate dollar price`);
+test('every page states the same price, in dollars only', () => {
+  const sample = readFileSync('public/sample.html', 'utf8');
+  const app = readFileSync('public/assets/app.js', 'utf8');
+  for (const [name, html] of [['pricing', pricing], ['home', home], ['refunds', refunds], ['sample', sample]]) {
+    assert.ok(html.includes(PRICE), `${name} must show the price`);
   }
-  // No stray older price anywhere.
-  for (const html of [pricing, home, refunds]) {
-    assert.doesNotMatch(html, /\$9\b|\$19\b|&#8377;799|₹799|&#8377;1,499|₹1,499/, 'an old price is still on the page');
+  // No rupee price, and no older price, anywhere a buyer looks.
+  for (const [name, text] of [['pricing', pricing], ['home', home], ['refunds', refunds], ['sample', sample], ['terms', terms], ['page script', app]]) {
+    assert.doesNotMatch(text, /&#8377;|₹|rupee|\$9\b|\$19\b|\$24\b/i, `${name} still shows an old or rupee price`);
   }
 });
 
@@ -49,15 +50,16 @@ test('payments are final, said once on the cancellations page and nowhere in the
   assert.match(terms, /href="\/refunds"/);
 });
 
-test('three plans, priced the same on every page that shows them', () => {
+test('two plans, Free and Unborked, priced the same on every page that shows them', () => {
   for (const [name, html] of [['home', home], ['pricing', pricing]]) {
-    for (const plan of ['Free check', 'Launch', 'Unborked']) assert.ok(html.includes(`<h3>${plan}</h3>`), `${name} is missing the ${plan} plan`);
-    assert.ok(html.includes('&#8377;1,999<small>per 30 days</small>'), `${name} must show Unborked at 1,999 per 30 days`);
+    for (const plan of ['Free check', 'Unborked']) assert.ok(html.includes(`<h3>${plan}</h3>`), `${name} is missing the ${plan} plan`);
+    assert.ok(!html.includes('<h3>Launch</h3>'), `${name} still sells the withdrawn Launch plan`);
+    assert.ok(html.includes('$8.99<small>for 30 days</small>'), `${name} must show Unborked at $8.99 for 30 days`);
     assert.match(html, /Does not renew by itself/, `${name} must say Unborked does not renew`);
     assert.ok(!html.includes('Grow'), `${name} still names the old Grow plan`);
   }
   assert.match(terms, /id="plans"/);
-  assert.match(terms, /up to three times/, 'the terms state the pack limit the code enforces');
+  assert.match(terms, /up to 50 chat messages/, 'the terms state the chat limit the code enforces');
   assert.match(terms, /not a security certification/, 'Unborked status is never sold as a certificate');
 });
 
@@ -110,7 +112,7 @@ test('every report opens with a verdict, even when the AI is off', () => {
   assert.match(app, /function plainVerdict/);
   assert.match(app, /r\.ai && r\.ai\.text \? r\.ai\.text : plainVerdict\(r\)/);
   // And it is labelled as AI only when it was written by AI.
-  assert.match(app, /'Verdict, written by AI for this site'/);
+  assert.match(app, /r\.ai && r\.ai\.text \? h\('span', \{ class: 'doc-ai', text: ' Written by AI/);
 });
 
 test('the sample report is real report data, labelled as an example', () => {

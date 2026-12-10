@@ -76,7 +76,7 @@ export default async function handler(request, context) {
   // asked of a store of one-way hashes, so answering it does not require
   // keeping anybody's address. Nothing is read at all while payments are off.
   const settings = paymentsConfig(process.env);
-  const onSale = paymentsReady(settings);
+  const onSale = paymentsReady(settings) && settings.international;
   const paid = onSale ? await isUnlocked(target, settings.pepper) : false;
 
   try {

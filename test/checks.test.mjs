@@ -185,7 +185,7 @@ test('every check runs, and a broken site reports all of its problems at once', 
   const srv = await host({ fallback: null, gone: ['/assets/index-gone.js'] });
   try {
     const r = await scan(srv.base, '/stale');
-    assert.deepEqual(r.checksRun, ['page-loads', 'keys-in-javascript', 'exposure', 'settings-filled', 'deep-links', 'links', 'certificate', 'legal-basics', 'connection', 'findable', 'accessibility', 'email']);
+    assert.deepEqual(r.checksRun, ['page-loads', 'keys-in-javascript', 'exposure', 'settings-filled', 'deep-links', 'links', 'launch-ready', 'certificate', 'legal-basics', 'connection', 'findable', 'accessibility', 'email']);
     assert.ok(find(r, /file your app needs is missing/i), 'the missing bundle');
     assert.ok(find(r, /Refreshing or sharing/), 'and the deep links, in the same report');
     assert.equal(r.verdict, 'red');

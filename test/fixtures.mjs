@@ -23,7 +23,7 @@ export const KEYS = {
 };
 
 export const badHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Leaky demo app</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Leaky demo app</title></head>
 <body>
 <div id="root"></div>
 <script>
@@ -43,7 +43,7 @@ export { SUPABASE_URL, SUPABASE_ADMIN, SUPABASE_ANON, STRIPE_PK, STRIPE_SK, OPEN
 // Spinner class names (sk-chase, skeleton) are here on purpose: they start
 // like an OpenAI key and must not be reported as one.
 export const okHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Tidy demo app</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tidy demo app</title>
 <style>.sk-chase{animation:sk-chase 2.5s infinite}.skeleton-loader{opacity:.4}</style>
 </head>
 <body>
@@ -62,7 +62,7 @@ export { SUPABASE_URL, SUPABASE_ANON, PUBLISHABLE, STRIPE_PK, spinnerClasses };`
 // A single-page app: an empty container plus one bundle. This is what a
 // Lovable or Bolt build looks like from outside.
 export const spaHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>My app</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My app</title></head>
 <body>
 <div id="root"></div>
 <script type="module" crossorigin src="/assets/index-spa.js"></script>
@@ -74,7 +74,7 @@ export {routes,SUPABASE_URL};`;
 
 // A plain multi-page site. A "not found" answer is correct for this one.
 export const plainHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Sandra's bakery</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sandra's bakery</title></head>
 <body>
 <h1>Sandra's bakery</h1>
 <p>We open at seven every morning except Sunday, and we close when the bread runs out.</p>
@@ -83,7 +83,7 @@ export const plainHtml = `<!doctype html>
 
 // Published with its settings never filled in, and a leftover local address.
 export const unsetHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Half-built app</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Half-built app</title></head>
 <body>
 <div id="root"></div>
 <script type="module" crossorigin src="/assets/index-unset.js"></script>
@@ -96,7 +96,7 @@ export { url, API_URL, token };`;
 
 // The shell is published but the bundle it asks for is not there.
 export const staleHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Stale deploy</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stale deploy</title></head>
 <body>
 <div id="root"></div>
 <script type="module" crossorigin src="/assets/index-gone.js"></script>
@@ -105,7 +105,7 @@ export const staleHtml = `<!doctype html>
 // An empty shell with no JavaScript at all: the source folder published
 // instead of the built one.
 export const emptyHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Nothing here</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nothing here</title></head>
 <body><div id="root"></div></body></html>`;
 
 export const ROUTES = {

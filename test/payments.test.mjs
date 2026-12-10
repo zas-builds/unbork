@@ -118,9 +118,9 @@ function webhookEvent(overrides = {}) {
           id: 'plink_TestLink0001',
           reference_id: referenceFor(key),
           status: 'paid',
-          amount: PRICES.INR.amount,
-          amount_paid: PRICES.INR.amount,
-          currency: 'INR',
+          amount: PRICES.USD.amount,
+          amount_paid: PRICES.USD.amount,
+          currency: 'USD',
           ...(overrides.link || {}),
         },
       },
@@ -174,18 +174,18 @@ test('payments stay off until all four settings are present', () => {
   assert.equal(paymentsReady(paymentsConfig({ ...ready, UNBORK_UNLOCK_SECRET: 'short' })), false);
 });
 
-test('one price for everyone, in rupees, wherever the payer is', () => {
+test('one price for everyone, in dollars, wherever the payer is', () => {
   const home = paymentsConfig(ready);
   const abroad = paymentsConfig({ ...ready, UNBORK_INTERNATIONAL: 'on' });
-  for (const [c, cfg] of [['IN', home], ['GB', home], ['GB', abroad], ['US', abroad], ['', home]]) assert.equal(currencyFor(c, cfg), 'INR');
-  assert.equal(priceFor('INR').label, '₹699');
-  assert.equal(priceFor('USD'), null);
+  for (const [c, cfg] of [['IN', home], ['GB', home], ['GB', abroad], ['US', abroad], ['', home]]) assert.equal(currencyFor(c, cfg), 'USD');
+  assert.equal(priceFor('USD').label, '$8.99');
+  assert.equal(priceFor('INR'), null);
   assert.equal(priceFor('EUR'), null);
 });
 
 test('the price in the code is the price on the pricing page', () => {
-  assert.equal(PRICES.INR.amount, 69900);
-  assert.deepEqual(Object.keys(PRICES), ['INR']);
+  assert.equal(PRICES.USD.amount, 899);
+  assert.deepEqual(Object.keys(PRICES), ['USD']);
 });
 
 test('the same address written differently is the same report', () => {
@@ -325,7 +325,7 @@ const post = (url, body) => new Request(url, { method: 'POST', headers: { 'conte
 
 test('with payments off, checkout says so and asks Razorpay for nothing', async () => {
   await withEnv({}, async () => {
-    const res = await checkout(post('https://unbork.test/api/checkout', { url: 'https://myapp.lovable.app' }));
+    const res = await checkout(post('https://unbork.test/api/checkout', { url: 'https://myapp.lovable.app', email: 'a@b.co' }));
     assert.equal(res.status, 503);
     const body = await res.json();
     assert.equal(body.ok, false);
@@ -444,4 +444,12 @@ test('free checks stop getting an AI verdict past the daily ceiling', () => {
   const src = readFileSync('netlify/functions/scan.mjs', 'utf8');
   assert.match(src, /AI_VERDICTS_PER_DAY = 300/);
   assert.match(src, /today < AI_VERDICTS_PER_DAY/);
+});
+
+test('dollar links are not offered until international payments are switched on', async () => {
+  await withEnv(ready, async () => {
+    const res = await checkout(post('https://unbork.test/api/checkout', { url: 'https://myapp.lovable.app', email: 'a@b.co' }));
+    assert.equal(res.status, 503);
+    assert.match((await res.json()).error, /not on sale yet/i);
+  });
 });

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sample reports: Launch and Unborked | Unbork</title>
-<meta name="description" content="Two full sample reports for a made-up café app, showing what Launch and Unborked give you.">
+<title>Sample reports: Free and Unborked | Unbork</title>
+<meta name="description" content="Two sample reports for a made-up habit tracker: what the free check finds, and what Unborked adds. Download either as a PDF.">
 <link rel="canonical" href="https://idyllic-tapioca-a4846d.netlify.app/sample">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:type" content="website">
 <meta property="og:title" content="See what Unbork gives you before you pay">
-<meta property="og:description" content="Two full sample reports for a made-up café app: Launch, and Unborked.">
+<meta property="og:description" content="Two sample reports for a made-up app: the free check and Unborked.">
 <meta property="og:image" content="https://idyllic-tapioca-a4846d.netlify.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
@@ -32,41 +32,43 @@
   </div>
 </header>
 <main id="main">
-  <section class="page-intro">
+  <section class="page-intro sample-intro">
     <div class="wrap">
-      <h1>Sample reports</h1>
-      <p class="lede-s">Two reports for the same made-up app, Rota, a shift planner for cafés: what Launch gives you, and what Unborked adds. Both are drawn by the same code that draws yours.</p>
-      <table class="compare">
-        <thead><tr><th>What you get</th><th>Free</th><th>Launch<span>&#8377;699 once</span></th><th>Unborked<span>&#8377;1,999 for 30 days</span></th></tr></thead>
-        <tbody>
-<tr><th>The check: does it load, is it safe, legal basics, Google, email</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-<tr><th>How to fix each problem, with a prompt to paste</th><td class="no">No</td><td>Yes</td><td>Yes</td></tr>
-<tr><th>Launch pack: people asking for your app, every post, a 14-day plan</th><td class="no">No</td><td>Once</td><td>Every week</td></tr>
-<tr><th>Ask the AI about your report</th><td class="no">No</td><td>20 questions</td><td>100 questions</td></tr>
-<tr><th>A step-by-step guide for each fix, for how your app is built</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
-<tr><th>A checklist that ticks itself when a fix is confirmed</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
-<tr><th>Weekly check, with an email if something breaks</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
-<tr><th>Unborked status, dated, once every check passes</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
-        </tbody>
-      </table>
+      <h1>See exactly what you get.</h1>
+      <p class="lede-s">A simple habit tracker we made up, checked twice: once free, once with Unborked. The checks and the layout are exactly what you get.</p>
+      <div class="switch" role="tablist" aria-label="Choose a sample">
+        <button type="button" role="tab" data-show="free" aria-selected="true">Free report</button>
+        <button type="button" role="tab" data-show="unborked" aria-selected="false">Unborked &#183; $8.99</button>
+      </div>
+      <p class="pdf-links">Download as PDF: <a href="/samples/unbork-free-report-sample.pdf" download>Free report</a> &#183; <a href="/samples/unbork-unborked-report-sample.pdf" download>Unborked report</a></p>
     </div>
   </section>
   <section class="sample-box" aria-label="Sample reports">
     <div class="wrap">
-      <div class="switch" role="tablist" aria-label="Choose a sample">
-        <button type="button" role="tab" data-show="launch" aria-selected="true">Launch report &#183; &#8377;699</button>
-        <button type="button" role="tab" data-show="unborked" aria-selected="false">Unborked &#183; &#8377;1,999</button>
-      </div>
-      <p class="sample-note">Rota and its owner are made up. The findings, fixes and guides are what Unbork produces for an app like it.</p>
-      <div id="sample-launch"><p class="muted">Loading the sample&#8230;</p></div>
+      <div id="sample-free"><p class="muted">Loading the sample&#8230;</p></div>
       <div id="sample-unborked" hidden></div>
+    </div>
+  </section>
+  <section class="sec" aria-labelledby="h-diff">
+    <div class="wrap narrow">
+      <h2 id="h-diff" class="sec-title">Free or Unborked?</h2>
+      <table class="compare two">
+        <thead><tr><th></th><th>Free</th><th>Unborked<span>$8.99 for 30 days</span></th></tr></thead>
+        <tbody>
+<tr><th>Every problem found, in plain English</th><td>Yes</td><td>Yes</td></tr>
+<tr><th>How to fix each one, for how your app is built</th><td class="no">No</td><td>Yes</td></tr>
+<tr><th>A checklist that ticks itself when a fix is confirmed</th><td class="no">No</td><td>Yes</td></tr>
+<tr><th>People asking for your app, with replies and launch posts</th><td class="no">No</td><td>Every week</td></tr>
+<tr><th>Ask the AI about your report</th><td class="no">No</td><td>50 questions</td></tr>
+<tr><th>Weekly re-check, with an email if something breaks</th><td class="no">No</td><td>Yes</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
   <section class="end" aria-labelledby="h-end">
     <div class="wrap">
       <h2 id="h-end">See your own report. It&#8217;s free.</h2>
       <a class="btn primary big" href="/">Check my site free</a>
-      <p class="plans-note"><a href="/pricing">Compare the plans</a></p>
     </div>
   </section>
 </main>
